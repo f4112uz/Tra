@@ -1,0 +1,20 @@
+{
+  "fps": 30,
+  "scenes": [
+    "scenes/01-malam.html",
+    "scenes/02-rencana.html",
+    "scenes/03-gua-tsur.html",
+    "scenes/04-mulut-gua.html",
+    "scenes/05-ayat.html",
+    "scenes/06-pesisir.html",
+    "scenes/07-madinah.html",
+    "scenes/08-akhir.html"
+  ],
+  "audio": [
+    {
+      "file": "audio/mix.wav",
+      "start": 0,
+      "volume": 1
+    }
+  ]
+}

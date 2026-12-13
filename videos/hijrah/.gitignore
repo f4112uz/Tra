@@ -1,0 +1,4 @@
+out/
+stills/
+.motlab/
+audio/vo/raw*.wav
