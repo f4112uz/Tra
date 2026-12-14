@@ -1,41 +1,51 @@
 "use client";
 
-import { useState } from "react";
-import type { ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 
 type Modal =
   | { type: "import" }
   | { type: "material" }
-  | { type: "need"; title: string; source: string }
+  | { type: "need"; title: string; source: string; material: string }
   | { type: "cohort"; name: string; owner: string };
+
+type Material = {
+  title: string;
+  status: "Draft" | "Ready" | "Live";
+  size: string;
+  focus: string;
+};
 
 const needs = [
   {
     title: "Refund exception judgment",
-    source: "Zendesk, QA, Slack",
-    evidence: "31% more escalations and 14 QA misses in the last 7 days.",
+    source: "Zendesk, QA and Slack",
+    evidence: "Escalations up 31% and 14 QA misses in the last 7 days.",
     impact: "High",
     owner: "Nadia",
-    status: "Ready to train",
-    recommended: "Create scenario lab",
+    status: "ready to train",
+    action: "Create scenario lab",
+    material: "Refund exception scenario lab",
   },
   {
     title: "Billing handoff completeness",
-    source: "Intercom, Gmail",
+    source: "Intercom and Gmail",
     evidence: "Context is missing in 22% of reopened billing cases.",
     impact: "Medium",
     owner: "Raka",
-    status: "Needs review",
-    recommended: "Build checklist",
+    status: "needs review",
+    action: "Build checklist",
+    material: "Billing handoff checklist",
   },
   {
     title: "Setup guide comprehension",
-    source: "Knowledge base, CSAT",
-    evidence: "High article usage, but customers still reopen setup tickets.",
+    source: "the knowledge base and CSAT",
+    evidence: "Agents send the setup article often, yet customers still reopen setup tickets.",
     impact: "Medium",
     owner: "Maya",
-    status: "Draft material",
-    recommended: "Refresh lesson",
+    status: "material in draft",
+    action: "Refresh lesson",
+    material: "Setup guide lesson refresh",
   },
 ];
 
@@ -43,7 +53,7 @@ const cohorts = [
   {
     name: "June B2B Support Ramp",
     owner: "Nadia",
-    stage: "Live queue week 2",
+    stage: "Live queue, week 2",
     attendance: "94%",
     lift: "+23 pts",
     risk: "Low",
@@ -66,78 +76,125 @@ const cohorts = [
   },
 ];
 
-const materials = [
-  ["Refund exception scenario lab", "Ready", "4 simulations", "Refund judgment"],
-  ["Billing handoff checklist", "Draft", "12 checks", "Handoff quality"],
-  ["Launch readiness quiz", "Live", "18 questions", "Product release"],
+const initialMaterials: Material[] = [
+  { title: "Refund exception scenario lab", status: "Ready", size: "4 simulations", focus: "Refund judgment" },
+  { title: "Billing handoff checklist", status: "Draft", size: "12 checks", focus: "Handoff quality" },
+  { title: "Launch readiness quiz", status: "Live", size: "18 questions", focus: "Product release" },
 ];
 
 const outcomes = [
   ["QA score", "86", "+9 pts"],
-  ["Escalation rate", "7.8%", "-3.1 pts"],
-  ["Reopen rate", "11.4%", "-1.2 pts"],
+  ["Escalation rate", "7.8%", "−3.1 pts"],
+  ["Reopen rate", "11.4%", "−1.2 pts"],
   ["CSAT", "4.62", "+0.21"],
 ];
+
+const schedule = [
+  ["09:30", "Refund Exceptions Lab", "12 attending"],
+  ["13:00", "Release Ticket Simulation", "Pre-test open"],
+  ["16:00", "QA Calibration Review", "Scorecards ready"],
+];
+
+const initialSources = [
+  ["Zendesk", "08:12"],
+  ["Intercom", "08:12"],
+  ["Knowledge base", "07:55"],
+  ["Slack", "08:20"],
+  ["Google Calendar", "08:01"],
+  ["Gmail", "08:18"],
+] as const;
 
 const nav = [
   ["Overview", "overview"],
   ["Needs", "needs"],
+  ["Today", "today"],
   ["Cohorts", "cohorts"],
   ["Materials", "materials"],
-  ["Impact", "impact"],
-  ["Integrations", "integrations"],
-];
+  ["Data sources", "sources"],
+] as const;
 
-function Badge({
-  children,
-  tone = "neutral",
-}: {
-  children: ReactNode;
-  tone?: "neutral" | "good" | "warn" | "risk";
-}) {
-  return <span className={`badge ${tone}`}>{children}</span>;
+const ranges = ["7 days", "30 days", "90 days"];
+
+function useActiveSection(ids: readonly string[]) {
+  const [active, setActive] = useState(ids[0]);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActive(visible[0].target.id);
+      },
+      { rootMargin: "-10% 0px -60% 0px" },
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [ids]);
+  return active;
+}
+
+function NavLinks({ active }: { active: string }) {
+  return (
+    <>
+      {nav.map(([label, id]) => (
+        <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}>
+          {label}
+        </a>
+      ))}
+    </>
+  );
 }
 
 export default function Home() {
   const [modal, setModal] = useState<Modal | null>(null);
   const [range, setRange] = useState("30 days");
+  const [materials, setMaterials] = useState<Material[]>(initialMaterials);
+  const [sources, setSources] = useState<Record<string, string>>(
+    Object.fromEntries(initialSources),
+  );
+  const [announcement, setAnnouncement] = useState("");
+  const active = useActiveSection(nav.map(([, id]) => id));
 
-  function jumpTo(id: string) {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  function addMaterial(material: Material) {
+    setMaterials((current) =>
+      current.some((m) => m.title === material.title) ? current : [...current, material],
+    );
+    setAnnouncement(`“${material.title}” is in the material pipeline as a draft.`);
+  }
+
+  function syncSource(name: string) {
+    const now = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    setSources((current) => ({ ...current, [name]: now }));
   }
 
   return (
-    <main className="app" id="overview">
+    <div className="app">
       <aside className="sidebar">
-        <div className="brand">
-          <div className="mark">ST</div>
-          <div>
-            <strong>Support Trainer OS</strong>
-            <span>Training intelligence</span>
-          </div>
-        </div>
-
-        <nav className="nav">
-          {nav.map(([label, id]) => (
-            <button key={id} onClick={() => jumpTo(id)}>
-              {label}
-            </button>
-          ))}
+        <a className="brand" href="#overview">
+          <span className="mark" aria-hidden="true">ST</span>
+          <span>Support Trainer OS</span>
+        </a>
+        <nav className="nav" aria-label="Sections">
+          <NavLinks active={active} />
         </nav>
       </aside>
 
-      <section className="workspace">
+      <main className="workspace">
         <header className="topbar">
-          <div>
-            <p>Training operations</p>
-            <h1>Training needs command center</h1>
-          </div>
-
+          <a className="brand brand-compact" href="#overview">
+            <span className="mark" aria-hidden="true">ST</span>
+            <span>Support Trainer OS</span>
+          </a>
+          <h1>Training needs</h1>
           <div className="topbar-actions">
-            <div className="segmented" aria-label="Reporting range">
-              {["7 days", "30 days", "90 days"].map((item) => (
+            <div className="segmented" role="group" aria-label="Reporting period">
+              {ranges.map((item) => (
                 <button
-                  className={range === item ? "active" : ""}
+                  type="button"
+                  aria-pressed={range === item}
                   key={item}
                   onClick={() => setRange(item)}
                 >
@@ -145,376 +202,466 @@ export default function Home() {
                 </button>
               ))}
             </div>
-            <button className="secondary" onClick={() => setModal({ type: "import" })}>
-              Import data
-            </button>
-            <button className="primary" onClick={() => setModal({ type: "material" })}>
-              New material
+            <button type="button" className="button" onClick={() => setModal({ type: "import" })}>
+              Sync data
             </button>
           </div>
+          <nav className="nav nav-inline" aria-label="Sections">
+            <NavLinks active={active} />
+          </nav>
         </header>
 
-        <section className="intro-grid">
-          <article className="intro-card">
-            <div className="section-label">Recommended focus</div>
-            <h2>Train refund judgment before the next QA cycle.</h2>
+        <p className="status-line" role="status">
+          {announcement}
+        </p>
+
+        <section className="focus" id="overview" aria-labelledby="focus-title">
+          <div className="focus-main">
+            <h2 id="focus-title">
+              Train{" "}
+              <span className="marked">
+                refund judgment
+                <svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M14 34C10 14 74 5 124 7c46 2 72 12 68 27-4 17-60 22-104 20C42 52 6 46 12 28c4-10 22-17 44-20" />
+                </svg>
+              </span>{" "}
+              before the next QA cycle.
+            </h2>
             <p>
-              The signal is not the highest volume issue, but it has the
-              strongest business risk because it drives escalation, refund
-              leakage, and customer trust concerns.
+              It isn&rsquo;t the biggest topic by volume. It carries the most
+              risk: it drives escalations, refunds given outside policy, and
+              customers who say they&rsquo;ll cancel.
             </p>
-            <div className="intro-actions">
+            <div className="actions">
               <button
-                className="primary"
+                type="button"
+                className="button button-accent"
                 onClick={() =>
                   setModal({
                     type: "need",
                     title: needs[0].title,
                     source: needs[0].source,
+                    material: needs[0].material,
                   })
                 }
               >
-                Review recommendation
+                Review the refund plan
               </button>
-              <button className="secondary" onClick={() => jumpTo("needs")}>
-                View all needs
-              </button>
+              <a className="text-link" href="#needs">
+                See all three needs
+              </a>
             </div>
-          </article>
+          </div>
+          <p className="confidence">
+            <strong>94%</strong> confident in this call, from ticket topics, QA
+            misses, escalation notes and support-lead comments in Slack.
+          </p>
+        </section>
 
-          <article className="signal-card">
+        <section className="figures" aria-labelledby="figures-title">
+          <h2 id="figures-title" className="visually-hidden">
+            Summary
+          </h2>
+          <p className="figures-period">Last {range}</p>
+          <dl>
             <div>
-              <span>Signal confidence</span>
-              <strong>94%</strong>
+              <dt>Open needs</dt>
+              <dd>8</dd>
+              <dd className="figure-note">3 high priority</dd>
             </div>
-            <p>
-              Based on ticket topics, QA misses, escalation notes, and Slack
-              support-lead comments.
-            </p>
-            <div className="meter">
-              <span />
+            <div>
+              <dt>Active trainees</dt>
+              <dd>53</dd>
+              <dd className="figure-note">11 joined this week</dd>
             </div>
-          </article>
+            <div>
+              <dt>Average post-test lift</dt>
+              <dd>19 pts</dd>
+              <dd className="figure-note">across 3 cohorts</dd>
+            </div>
+            <div>
+              <dt>Survey score</dt>
+              <dd>4.4 / 5</dd>
+              <dd className="figure-note">from 28 responses</dd>
+            </div>
+          </dl>
         </section>
 
-        <section className="metrics" aria-label="Training summary">
-          {[
-            ["Open needs", "8", "3 high priority"],
-            ["Active trainees", "53", "+11 this week"],
-            ["Avg post-test lift", "19 pts", "Across 3 cohorts"],
-            ["Survey sentiment", "4.4 / 5", "28 responses"],
-          ].map(([label, value, detail]) => (
-            <article className="metric" key={label}>
-              <span>{label}</span>
-              <strong>{value}</strong>
-              <small>{detail}</small>
-            </article>
-          ))}
-        </section>
-
-        <section className="layout-grid">
-          <section className="panel" id="needs">
-            <div className="panel-header">
-              <div>
-                <span className="section-label">Needs inbox</span>
-                <h2>Prioritized training needs</h2>
-              </div>
-              <Badge tone="warn">3 recommended</Badge>
-            </div>
-
-            <div className="needs-list">
+        <div className="columns">
+          <section className="surface needs" id="needs" aria-labelledby="needs-title">
+            <h2 id="needs-title">What to train next</h2>
+            <p className="section-note">Ranked by risk to customers, not by ticket volume.</p>
+            <ol className="needs-list">
               {needs.map((need) => (
-                <article className="need-row" key={need.title}>
-                  <div className="need-main">
-                    <div className="need-title">
-                      <h3>{need.title}</h3>
-                      <Badge tone={need.impact === "High" ? "risk" : "warn"}>
-                        {need.impact}
-                      </Badge>
-                    </div>
+                <li className="need" key={need.title}>
+                  <div>
+                    <h3>
+                      {need.title}{" "}
+                      <span className={need.impact === "High" ? "impact impact-high" : "impact"}>
+                        {need.impact} impact
+                      </span>
+                    </h3>
                     <p>{need.evidence}</p>
-                    <div className="meta-line">
-                      <span>{need.source}</span>
-                      <span>Owner: {need.owner}</span>
-                      <span>{need.status}</span>
-                    </div>
+                    <p className="need-meta">
+                      Seen in {need.source}. {need.owner} owns it, {need.status}.
+                    </p>
                   </div>
                   <button
-                    className="row-action"
+                    type="button"
+                    className="button"
                     onClick={() =>
                       setModal({
                         type: "need",
                         title: need.title,
                         source: need.source,
+                        material: need.material,
                       })
                     }
                   >
-                    {need.recommended}
+                    {need.action}
                   </button>
-                </article>
+                </li>
               ))}
-            </div>
+            </ol>
           </section>
 
-          <aside className="side-column">
-            <section className="panel compact" id="impact">
-              <div className="panel-header slim">
-                <h2>90-day impact</h2>
-              </div>
-              <div className="impact-grid">
-                {outcomes.map(([label, value, delta]) => (
-                  <div className="impact-item" key={label}>
-                    <span>{label}</span>
-                    <strong>{value}</strong>
-                    <small>{delta}</small>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <section className="panel compact">
-              <div className="panel-header slim">
-                <h2>Today</h2>
-              </div>
-              <div className="timeline">
-                {[
-                  ["09:30", "Refund Exceptions Lab", "12 attending"],
-                  ["13:00", "Release Ticket Simulation", "Pre-test open"],
-                  ["16:00", "QA Calibration Review", "Scorecards ready"],
-                ].map(([time, title, note]) => (
-                  <div className="timeline-row" key={title}>
-                    <time>{time}</time>
+          <div className="side">
+            <section id="today" aria-labelledby="today-title">
+              <h2 id="today-title">Today</h2>
+              <ul className="schedule">
+                {schedule.map(([time, title, note]) => (
+                  <li key={title}>
+                    <time dateTime={time}>{time}</time>
                     <div>
                       <strong>{title}</strong>
                       <span>{note}</span>
                     </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section id="impact" aria-labelledby="impact-title">
+              <h2 id="impact-title">After 90 days</h2>
+              <p className="section-note">Trained agents against where they started.</p>
+              <dl className="impact-list">
+                {outcomes.map(([label, value, delta]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>
+                      {value} <span>{delta}</span>
+                    </dd>
                   </div>
                 ))}
-              </div>
+              </dl>
             </section>
-          </aside>
-        </section>
+          </div>
+        </div>
 
-        <section className="layout-grid">
-          <section className="panel" id="cohorts">
-            <div className="panel-header">
-              <div>
-                <span className="section-label">Cohorts</span>
-                <h2>Readiness by training group</h2>
-              </div>
-            </div>
-            <div className="cohort-list">
-              {cohorts.map((cohort) => (
-                <button
-                  className="cohort-row"
-                  key={cohort.name}
-                  onClick={() =>
-                    setModal({
-                      type: "cohort",
-                      name: cohort.name,
-                      owner: cohort.owner,
-                    })
-                  }
-                >
-                  <div>
-                    <strong>{cohort.name}</strong>
-                    <span>{cohort.stage}</span>
-                  </div>
-                  <span>{cohort.attendance}</span>
-                  <span>{cohort.lift}</span>
-                  <Badge tone={cohort.risk === "Low" ? "good" : "warn"}>
-                    {cohort.risk} risk
-                  </Badge>
-                </button>
-              ))}
+        <div className="columns columns-even">
+          <section className="surface" id="cohorts" aria-labelledby="cohorts-title">
+            <h2 id="cohorts-title">Cohorts</h2>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Group</th>
+                    <th scope="col" className="num">Attendance</th>
+                    <th scope="col" className="num">Post-test lift</th>
+                    <th scope="col">Risk</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cohorts.map((cohort) => (
+                    <tr key={cohort.name}>
+                      <th scope="row">
+                        <button
+                          type="button"
+                          className="row-link"
+                          onClick={() =>
+                            setModal({ type: "cohort", name: cohort.name, owner: cohort.owner })
+                          }
+                        >
+                          {cohort.name}
+                        </button>
+                        <span>{cohort.stage}</span>
+                      </th>
+                      <td className="num">{cohort.attendance}</td>
+                      <td className="num">{cohort.lift}</td>
+                      <td className={cohort.risk === "Low" ? "" : "risk-medium"}>{cohort.risk}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
 
-          <section className="panel" id="materials">
-            <div className="panel-header">
-              <div>
-                <span className="section-label">Materials</span>
-                <h2>Material pipeline</h2>
-              </div>
-              <button className="secondary" onClick={() => setModal({ type: "material" })}>
-                Open builder
+          <section className="surface" id="materials" aria-labelledby="materials-title">
+            <div className="section-head">
+              <h2 id="materials-title">Materials</h2>
+              <button type="button" className="button" onClick={() => setModal({ type: "material" })}>
+                New material
               </button>
             </div>
-            <div className="material-list">
-              {materials.map(([title, status, count, focus]) => (
-                <article className="material-row" key={title}>
-                  <div>
-                    <h3>{title}</h3>
-                    <span>
-                      {count} · {focus}
-                    </span>
-                  </div>
-                  <Badge tone={status === "Live" ? "good" : "neutral"}>
-                    {status}
-                  </Badge>
-                </article>
-              ))}
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Material</th>
+                    <th scope="col">Size</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {materials.map((m) => (
+                    <tr key={m.title}>
+                      <th scope="row">
+                        {m.title}
+                        <span>{m.focus}</span>
+                      </th>
+                      <td>{m.size}</td>
+                      <td className={m.status === "Live" ? "status-live" : ""}>{m.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
+        </div>
+
+        <section className="sources" id="sources" aria-labelledby="sources-title">
+          <h2 id="sources-title">Data sources</h2>
+          <p>
+            All six are connected. Last synced:{" "}
+            {Object.entries(sources).map(([name, time], i, all) => (
+              <span key={name}>
+                {name} <time>{time}</time>
+                {i < all.length - 1 ? ", " : "."}
+              </span>
+            ))}{" "}
+            <button type="button" className="text-link" onClick={() => setModal({ type: "import" })}>
+              Sync a source
+            </button>
+          </p>
         </section>
 
-        <section className="panel integrations" id="integrations">
-          <div className="panel-header">
-            <div>
-              <span className="section-label">Data sources</span>
-              <h2>Integration health</h2>
-            </div>
-            <Badge tone="good">6 connected</Badge>
-          </div>
-          <div className="integration-grid">
-            {[
-              "Zendesk",
-              "Intercom",
-              "Knowledge base",
-              "Slack",
-              "Google Calendar",
-              "Gmail",
-            ].map((source) => (
-              <div className="integration" key={source}>
-                <strong>{source}</strong>
-                <span>Synced</span>
-              </div>
-            ))}
-          </div>
-        </section>
-      </section>
+        <footer className="footer">
+          <p>Support Trainer OS. Figures are sample data for this prototype.</p>
+        </footer>
+      </main>
 
-      {modal ? <ModalView modal={modal} onClose={() => setModal(null)} /> : null}
-    </main>
+      {modal ? (
+        <ModalView
+          modal={modal}
+          materials={materials}
+          sources={sources}
+          onSync={syncSource}
+          onAddMaterial={addMaterial}
+          onClose={() => setModal(null)}
+        />
+      ) : null}
+    </div>
   );
 }
 
 function ModalView({
   modal,
+  materials,
+  sources,
+  onSync,
+  onAddMaterial,
   onClose,
 }: {
   modal: Modal;
+  materials: Material[];
+  sources: Record<string, string>;
+  onSync: (name: string) => void;
+  onAddMaterial: (material: Material) => void;
   onClose: () => void;
 }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+
+  let body: ReactNode = null;
+  let title = "";
+
+  if (modal.type === "import") {
+    title = "Sync support data";
+    body = (
+      <>
+        <p>
+          Ticket topics, QA misses, knowledge base searches, survey answers and
+          escalation notes feed the needs list. Sync a source to pull its
+          latest data now.
+        </p>
+        <ul className="sync-list">
+          {Object.entries(sources).map(([name, time]) => (
+            <li key={name}>
+              <span>
+                <strong>{name}</strong>
+                <span>Last synced {time}</span>
+              </span>
+              <button type="button" className="button" onClick={() => onSync(name)}>
+                Sync {name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </>
+    );
+  }
+
+  if (modal.type === "material") {
+    title = "New training material";
+    body = <MaterialForm onSave={(m) => { onAddMaterial(m); onClose(); }} />;
+  }
+
+  if (modal.type === "need") {
+    title = modal.title;
+    const added = materials.some((m) => m.title === modal.material);
+    body = (
+      <>
+        <p>Evidence from {modal.source}. Here is a first draft to train it.</p>
+        <h3>Scenario</h3>
+        <p>
+          A customer asks for an exception after missing the refund window by
+          three days. They mention confusing guidance in an earlier reply and
+          say they may cancel.
+        </p>
+        <h3>How it&rsquo;s scored</h3>
+        <ul className="rubric">
+          <li>Checks the account history before deciding.</li>
+          <li>Applies the policy without sounding rigid.</li>
+          <li>Escalates only when the exception criteria are met.</li>
+          <li>Writes the final decision into the ticket.</li>
+        </ul>
+        <div className="dialog-actions">
+          <button
+            type="button"
+            className="button button-accent"
+            disabled={added}
+            onClick={() =>
+              onAddMaterial({
+                title: modal.material,
+                status: "Draft",
+                size: "Not started",
+                focus: modal.title.split(" ").slice(0, 2).join(" "),
+              })
+            }
+          >
+            {added ? "In materials" : `Add “${modal.material}”`}
+          </button>
+        </div>
+      </>
+    );
+  }
+
+  if (modal.type === "cohort") {
+    title = modal.name;
+    body = (
+      <>
+        <p>
+          {modal.owner} runs this group and tracks test lift, attendance,
+          coaching and how agents perform after training.
+        </p>
+        <dl className="detail-list">
+          <div>
+            <dt>Certification</dt>
+            <dd>On track</dd>
+          </div>
+          <div>
+            <dt>Agents in coaching</dt>
+            <dd>4</dd>
+          </div>
+          <div>
+            <dt>Next checkpoint</dt>
+            <dd>Day 30</dd>
+          </div>
+          <div>
+            <dt>Biggest gap</dt>
+            <dd>Policy judgment</dd>
+          </div>
+        </dl>
+      </>
+    );
+  }
+
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true">
-      <section className="modal">
-        <button className="modal-close" onClick={onClose} aria-label="Close">
-          x
+    <dialog ref={ref} className="dialog" aria-labelledby={titleId} onClose={onClose}>
+      <div className="dialog-head">
+        <h2 id={titleId}>{title}</h2>
+        <button type="button" className="button button-quiet" onClick={() => ref.current?.close()}>
+          Close
         </button>
+      </div>
+      {body}
+    </dialog>
+  );
+}
 
-        {modal.type === "import" ? (
-          <>
-            <span className="section-label">Data import</span>
-            <h2>Connect support signals</h2>
-            <p>
-              Bring ticket topics, QA misses, KB searches, survey responses,
-              and escalation notes into one training-needs view.
-            </p>
-            <div className="connector-grid">
-              {["Zendesk", "Intercom", "Slack", "Gmail", "Calendar", "Knowledge base"].map(
-                (source) => (
-                  <button key={source}>
-                    <strong>{source}</strong>
-                    <span>Connect</span>
-                  </button>
-                ),
-              )}
-            </div>
-          </>
-        ) : null}
+function MaterialForm({ onSave }: { onSave: (m: Material) => void }) {
+  const [title, setTitle] = useState("Refund exception decision lab");
+  const [format, setFormat] = useState("Scenario lab");
+  const [objective, setObjective] = useState(
+    "Agents can judge refund exception requests, explain the policy clearly, and record their decision in the ticket.",
+  );
+  const [touched, setTouched] = useState(false);
+  const error = title.trim() === "" ? "Give the material a title so trainers can find it." : "";
 
-        {modal.type === "material" ? (
-          <>
-            <span className="section-label">Material builder</span>
-            <h2>Create training material</h2>
-            <p>
-              Draft a scenario, quiz, checklist, or live session from a support
-              issue pattern.
-            </p>
-            <div className="form-grid">
-              <label>
-                Title
-                <input defaultValue="Refund exception decision lab" />
-              </label>
-              <label>
-                Format
-                <select defaultValue="Scenario lab">
-                  <option>Scenario lab</option>
-                  <option>Quiz</option>
-                  <option>Checklist</option>
-                  <option>Live session</option>
-                </select>
-              </label>
-              <label className="wide">
-                Learning objective
-                <textarea defaultValue="Agents can evaluate refund exception requests, communicate the policy clearly, and document their decision in the ticket." />
-              </label>
-            </div>
-            <button className="primary modal-action" onClick={onClose}>
-              Save draft
-            </button>
-          </>
-        ) : null}
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    setTouched(true);
+    if (error) return;
+    onSave({ title: title.trim(), status: "Draft", size: "Not started", focus: format });
+  }
 
-        {modal.type === "need" ? (
-          <>
-            <span className="section-label">Recommendation</span>
-            <h2>{modal.title}</h2>
-            <p>
-              Source evidence: {modal.source}. This draft can become a scenario
-              lab, checklist, or assessment path.
-            </p>
-            <div className="recommendation">
-              <h3>Suggested scenario</h3>
-              <p>
-                A customer asks for an exception after missing the refund window
-                by three days. They mention confusing guidance from a previous
-                reply and say they may cancel.
-              </p>
-              <h3>Scoring rubric</h3>
-              <ul>
-                <li>Confirms account context before deciding.</li>
-                <li>Applies the policy without sounding rigid.</li>
-                <li>Escalates only when exception criteria are met.</li>
-                <li>Documents the final decision clearly.</li>
-              </ul>
-            </div>
-            <button className="primary modal-action" onClick={onClose}>
-              Add to materials
-            </button>
-          </>
+  return (
+    <form className="form" onSubmit={submit} noValidate>
+      <div className="field">
+        <label htmlFor="material-title">Title</label>
+        <input
+          id="material-title"
+          name="title"
+          autoComplete="off"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          onBlur={() => setTouched(true)}
+          aria-invalid={touched && !!error}
+          aria-describedby={touched && error ? "material-title-error" : undefined}
+        />
+        {touched && error ? (
+          <p className="field-error" id="material-title-error">
+            {error}
+          </p>
         ) : null}
-
-        {modal.type === "cohort" ? (
-          <>
-            <span className="section-label">Cohort detail</span>
-            <h2>{modal.name}</h2>
-            <p>
-              Trainer {modal.owner} is tracking assessment lift, attendance,
-              coaching gaps, and post-training performance.
-            </p>
-            <div className="detail-grid">
-              <div>
-                <span>Certification</span>
-                <strong>On track</strong>
-              </div>
-              <div>
-                <span>Open coaching</span>
-                <strong>4 agents</strong>
-              </div>
-              <div>
-                <span>Next checkpoint</span>
-                <strong>Day 30</strong>
-              </div>
-              <div>
-                <span>Top gap</span>
-                <strong>Policy judgment</strong>
-              </div>
-            </div>
-          </>
-        ) : null}
-      </section>
-    </div>
+      </div>
+      <div className="field">
+        <label htmlFor="material-format">Format</label>
+        <select id="material-format" value={format} onChange={(e) => setFormat(e.target.value)}>
+          <option>Scenario lab</option>
+          <option>Quiz</option>
+          <option>Checklist</option>
+          <option>Live session</option>
+        </select>
+      </div>
+      <div className="field field-wide">
+        <label htmlFor="material-objective">What agents will be able to do</label>
+        <textarea
+          id="material-objective"
+          value={objective}
+          onChange={(e) => setObjective(e.target.value)}
+        />
+      </div>
+      <div className="dialog-actions field-wide">
+        <button type="submit" className="button button-accent">
+          Save as draft
+        </button>
+      </div>
+    </form>
   );
 }
