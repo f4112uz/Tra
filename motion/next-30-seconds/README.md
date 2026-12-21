@@ -1,7 +1,7 @@
 # The Next 30 Seconds
 
 A 30 s, 1080×1920, 60 fps looping motion graphic about what really happens in the 30 seconds you spend watching it.
-Finished film: `out/next-30-seconds.mp4`.
+Finished film: `final/next-30-seconds.mp4`.
 
 One circle never leaves the centre of the frame: iris → blood cell → heart → Earth → Sun → galaxy → the same iris.
 It is cut to a 72 bpm heartbeat (36 beats in 30 s), and picture and sound both wrap, so it loops with no visible join:
