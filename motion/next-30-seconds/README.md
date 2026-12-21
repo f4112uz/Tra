@@ -36,7 +36,9 @@ Needs Node with Playwright and Chromium, ffmpeg, and Python with numpy and scipy
 node render.mjs --shots 0,8,20                       # stills
 node render.mjs                                      # all frames, as lossless-ish chunks in out/
 python tools/audio.py out/audio.wav -7.6             # soundtrack (last value: drive in dB)
-ffmpeg -f concat -safe 0 -i out/segs.txt -i out/audio.wav -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -shortest out/next-30-seconds.mp4
+ffmpeg -f concat -safe 0 -i out/segs.txt -i out/audio.wav -vf hqdn3d=1.2:1.0:3.5:3.0 -c:v libx264 -preset medium -crf 24 -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -shortest out/next-30-seconds.mp4
 ```
+
+Full-screen flashes are kept to one per lightning strike, under the three-per-second photosensitivity limit.
 
 Type: Archivo (SIL Open Font License). Map: Natural Earth (public domain).

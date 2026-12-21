@@ -243,7 +243,7 @@ void main(){
  float arm=pow(.5+.5*cos(ph+1.6*(n-.5)),2.2); float ds=exp(-r*2.05)*smoothstep(1.55,.9,r);
  float dn=ds*(.35+1.55*arm)*(.55+.75*n2); float dust=smoothstep(.6,.9,.5+.5*cos(ph+1.15))*smoothstep(.12,.3,r)*.5; dn*=1.-dust*(.5+n2*.6);
  float gv=dn*1.55+.10*g*sat(dn*5.);
- vec3 gc=ramp(gv,hx(0x1B2BC8),hx(0x9A4BEA),hx(0xFFC4A8)); float core=exp(-r*r*26.); gc=mix(gc,hx(0xFFF0CF),sat(core*1.2+smoothstep(.28,.04,r)*.5));
+ vec3 gc=ramp(gv,hx(0x1B2BC8),hx(0x9A4BEA),hx(0xFFC4A8)); float core=exp(-r*r*26.); gc=mix(gc,hx(0xFFDFA8),sat(core*1.1+smoothstep(.28,.04,r)*.4));
  float ga=sat(dn*2.1+core)*(1.-uIris); vec3 c=mix(bg,gc,ga*sat(uA));
  o=vec4(c,1.)*uBgA;
 }`;
@@ -260,7 +260,7 @@ void main(){ // aG: radius, arm angle, scatter, seed   aH: iris angle, iris radi
  float tw=.75+.25*sin(uT*(2.+5.*aG.w)+aG.w*80.); float mid=sin(PI*sat(uM)); float sz=aH.w*(1.+.75*mid)*clamp(sqrt(uGS),.6,3.2); gl_PointSize=sz+1.; vSz=sz;
  vec3 g0=aH.z<.5?mix(hx(0x6C8CFF),hx(0xC9D6FF),aG.w):(aH.z<1.5?hx(0xFFC9A0):hx(0xFF7BC0)); g0=mix(hx(0xFFF0CF),g0,smoothstep(.05,.42,r));
  float t=aH.y; vec3 ic=mix(hx(0xFF9A2A),hx(0xFFD068),smoothstep(0.,.2,t)); ic=mix(ic,hx(0x5FF0CC),smoothstep(.24,.42,t)); ic=mix(ic,hx(0x12A39C),smoothstep(.55,.95,t));
- float al=sat(mix(mix(.16,.42,smoothstep(.12,.7,r)),.80,m)+.35*mid)*tw*uA; vC=vec4(mix(g0,ic,m),al);
+ float al=sat(mix(mix(.045,.40,smoothstep(.10,.75,r)),.80,m)+.35*mid)*tw*uA; vC=vec4(mix(g0,ic,m),al);
 }`;
 export const GAL_FS = COMMON + `
 in vec4 vC;in float vSz;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*(vSz+1.);float a=smoothstep(vSz*.5+.5,vSz*.5-.8,d)*vC.a;o=vec4(vC.rgb*a,a*.55);}`;
