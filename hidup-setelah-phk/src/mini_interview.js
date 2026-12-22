@@ -6,7 +6,7 @@ import { Toon, CAST } from './chars.js';
 import { PI, clamp, damp, rand, shuffle, pick } from './util.js';
 import * as THREE from 'three';
 
-WHO.rekrut = ['Mbak HRD', '#F08A24']; WHO.bos = ['Pak Bos', '#3F6FD8'];
+WHO.rekrut = ['Mbak HRD', '#FFB05A']; WHO.bos = ['Pak Bos', '#8FB0FF'];
 // [pertanyaan, [jawaban, nilai 1..6, reaksi]...]
 const POOL = [
   ['Ceritakan tentang diri Anda.', ['Teliti, jujur, dan nggak gampang patah. Lagian saya nggak punya leher.', 6, 'Hahaha… oke, itu dicatat.'], ['Saya Fudufada. Hobi saya bernapas.', 3, 'Hobi yang… vital.'], ['Dari lahir, Bu? Waktu itu hujan…', 1, 'Dari yang agak dekat aja.']],
@@ -26,7 +26,7 @@ export async function interview(G, { fin }) {
   const S = G.S, tips = S.f.tips, need = fin ? 37 : 33, f = G.fudu, who = fin ? 'bos' : 'rekrut'; G.setPlace('office'); const po = G.cam.aspect < 1;
   f.pose = 'idle'; f.resetFace(); f.spd = 0; f.g.position.set(OFFICE - 1.35, 0, .55); f.g.rotation.y = .75; G.actors.iv?.g.removeFromParent();
   const h = new Toon(fin ? { ...CAST.bapak1, id: 'bos', shirt: P_NAVY, stripe: 0, tie: 1, slv: 1, hc: 0x8C8A88, brow: 0x6B6966 } : CAST.mbak1); h.g.position.set(OFFICE + 1.1, .3, -.72); h.g.rotation.y = -.35; h.pose = 'desk'; G.scene.add(h.g); G.actors[who] = h;
-  const root = ui.add(`<div id="mg"><div class="mgtop"><div class="bar"><i class="sc"></i><span class="st"></span></div><div class="bar tm" style="height:14px"><i style="background:var(--yel)"></i></div></div><div class="ctl hide" style="left:16px;right:16px;bottom:calc(26px + var(--sb));max-width:440px;margin:0 auto"><div class="tip" style="text-align:center;font-weight:800;font-size:15.5px;margin-bottom:9px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:5px 10px"></div><div class="gauge" style="margin-bottom:12px"><div class="z"></div><div class="n"></div></div><button class="big">Jawab!</button><button class="big t br" style="margin-top:11px;font-size:15.5px;padding:10px"></button></div></div>`);
+  const root = ui.add(`<div id="mg"><div class="mgtop"><div class="bar"><i class="sc"></i><span class="st"></span></div><div class="bar tm" style="height:14px"><i style="background:var(--yel)"></i></div></div><div class="ctl hide" style="left:16px;right:16px;bottom:calc(26px + var(--sb));max-width:440px;margin:0 auto"><div class="tip"></div><div class="gauge" style="margin-bottom:12px"><div class="z"></div><div class="n"></div></div><button class="big">Jawab!</button><button class="big t br" style="margin-top:11px;font-size:15.5px;padding:10px"></button></div></div>`);
   root.style.pointerEvents = 'none'; const q = (s) => root.querySelector(s), ctl = q('.ctl'), z = q('.z'), nd = q('.n'), tmB = q('.tm'), tip = q('.tip'); ctl.style.pointerEvents = 'auto';
   let score = 0, grogi = clamp(62 - S.mood * .35 - (S.energy > 50 ? 8 : 0) + (S.energy < 25 ? 18 : 0) + (fin ? 8 : 0), 12, 80), breaths = tips ? 3 : 2, tm = 0, tmMax = 1, onTm = null, needle = null, qn = 0;
   const wide = { p: new THREE.Vector3(OFFICE - .1, 2.1, po ? 9.8 : 6.4), l: new THREE.Vector3(OFFICE - .1, po ? .35 : .8, 0) }, close = { p: new THREE.Vector3(OFFICE - .75, 1.75, po ? 6.3 : 4.4), l: new THREE.Vector3(OFFICE - .95, po ? .4 : .75, .1) }; let c = wide; G.cp.copy(c.p); G.cl.copy(c.l);
@@ -38,7 +38,7 @@ export async function interview(G, { fin }) {
     if (needle && !needle.done) { needle.t += dt * needle.v; const j = grogi > 55 ? Math.sin(G.tm * 23) * .012 * (grogi - 45) / 30 : 0; needle.x = clamp(.5 + .47 * Math.sin(needle.t) + j); nd.style.left = needle.x * 100 + '%'; if (needle.br > 0) { needle.br -= dt; f.f.eyes = 'closed'; } }
     f.f.sweating = grogi > 55; } };
   snd.music('interview'); await ui.fade(false);
-  if (!S.f.ivHow) { S.f.ivHow = 1; await ui.howto('Interview kerja', ['Ada <b>5 pertanyaan</b>. Pilih jawaban sebelum waktunya habis.', 'Lalu tap <b>Jawab!</b> pas jarumnya di area <b style="color:#1F9E8F">hijau</b>.', 'Grogi bikin jarumnya ngebut. Tekan <b>Tarik napas</b> buat nenangin diri.', `Kumpulin kesan minimal <b>${need}</b>.`], 'Siap, Bu'); }
+  if (!S.f.ivHow) { S.f.ivHow = 1; await ui.howto('Interview kerja', ['Ada <b>5 pertanyaan</b>. Pilih jawaban sebelum waktunya habis.', 'Lalu tap <b>Jawab!</b> pas jarumnya di area <b style="color:#4FE0A8">hijau</b>.', 'Grogi bikin jarumnya ngebut. Tekan <b>Tarik napas</b> buat nenangin diri.', `Kumpulin kesan minimal <b>${need}</b>.`], 'Siap, Bu'); }
   await ui.say(who, fin ? 'Jadi ini yang namanya Fudufada. Duduk… oh, berdiri aja nggak apa-apa.' : 'Silakan masuk. Anggap saja kantor sendiri.'); if (!fin) await ui.say('fudu', '(Kantornya beda. *Posternya kok sama.*)'); if (tips) await ui.say('fudu', '(Inget kata tetangga: jujur, sama jangan lupa napas.)');
   const seen = S.seen.iv || [], left = POOL.map((_, i) => i).filter((i) => !seen.includes(i)), qs = shuffle(left.length >= 5 ? left : POOL.map((_, i) => i)).slice(0, 5); S.seen.iv = left.length >= 5 ? seen.concat(qs) : qs; let good = 0;
   for (const i of qs) {
