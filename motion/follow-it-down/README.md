@@ -10,7 +10,7 @@ It is a plastic bag. One really was found at that depth.
 ## Clues planted before the twist
 
 - The "jellyfish" is the same mesh as the bag. Its four trailing arms are the handles, and THANK YOU is faintly printed on it upside down.
-- The turtle tries to eat it. Turtles mistake bags for jellyfish.
+- The turtle tries to eat it. Turtles often mistake bags for jellyfish ([NOAA Fisheries](https://www.fisheries.noaa.gov/feature-story/what-can-you-do-help-sea-turtles)).
 - There is a quiet crinkle of plastic under the first seconds, and again when the turtle nibbles.
 - Real jellyfish glow at 1,000 m. This one does not.
 - The film lasts one minute, which is what the last statistic is about. As it loops, the next bag lands in the water.
@@ -24,10 +24,10 @@ It is a plastic bag. One really was found at that depth.
 | 828 m, the tallest building would end here | Burj Khalifa. Jeddah Tower is planned to pass it in 2028, [Construction Review](https://constructionreviewonline.com/jeddah-tower-1-9bn-megaproject-hits-482-meter-milestone-as-saudi-arabia-targets-2028-completion/) |
 | 1,000 m, the last sunlight dies here | [NOAA](https://oceanservice.noaa.gov/facts/light_travel.html). Little light gets past 200 m; none gets past about 1,000 m |
 | 2,000 m, sperm whales dive this deep | [CSIRO](https://blog.csiro.au/deepest-diving-animals/) |
-| 3,800 m, the Titanic | [World Atlas](https://www.worldatlas.com/oceans/how-deep-the-titanic-wreck-actually-sits.html) |
+| 3,800 m, the Titanic | [NOAA](https://sanctuaries.noaa.gov/maritime/titanic/2010_expedition.html) |
 | 8,336 m, the deepest fish ever filmed | A snailfish, [Natural History Museum](https://nhm.ac.uk/discover/news/2023/april/deepest-ever-fish-filmed-depth-8336-metres.html) |
-| 8,849 m, Mount Everest would end here | Official height since 2020. General knowledge, not looked up for this film |
-| Pressure: a car on your fingernail | Own arithmetic from about [16,000 psi](https://www.cbsnews.com/news/titanic-sub-debris-near-titan-ocean-depth-pressure-of-deep-sea) in the Challenger Deep: roughly 1.1 tonnes on 1 cm² |
+| 8,849 m, Mount Everest would end here | Official height since 2020 (8,848.86 m), [NPR](https://www.npr.org/2020/12/08/944152693/everest-gets-a-growth-spurt-as-china-nepal-revise-official-elevation-upward) |
+| Pressure: a car on your fingernail | Own comparison: eight tons per square inch at the bottom, [Natural History Museum](https://nhm.ac.uk/discover/news/2021/march/water-from-the-deepest-point-on-earth-joins-museum-collection.html), is over a tonne on 1 cm², about a small car |
 | More people have been to space than here | 600+ against 27 (to July 2022), [Space Daily](https://spacedaily.com/m-more-than-600-people-have-flown-into-space-since-1961-yet-only-27-people-were-documented-as-having-reached-challenger-deep-by-july-2022-the-deepest-known-point-in-earths-oceans-nea/) |
 | A plastic bag was found at this depth | 10,898 m, Mariana Trench, recorded 1998, [UNEP](https://www.unep.org/news-and-stories/story/single-use-plastic-has-reached-worlds-deepest-ocean-trench) |
 | A garbage truck of plastic enters the ocean every minute | [UNEP](https://www.unep.org/news-and-stories/story/why-we-need-fix-plastic-pollution-problem). An estimate; published figures vary |
