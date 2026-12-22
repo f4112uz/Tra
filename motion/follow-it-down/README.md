@@ -51,7 +51,7 @@ Needs Node with Playwright and Chromium, ffmpeg, and Python with numpy and scipy
 ```bash
 node render.mjs --shots 1.5,24,48.3                  # stills
 node render.mjs                                      # all frames, as chunks in out/
-python tools/audio.py out/audio.wav -1.6             # soundtrack (last value: drive in dB)
+python tools/audio.py out/audio.wav -1.2             # soundtrack (last value: drive in dB)
 ffmpeg -f concat -safe 0 -i out/segs.txt -i out/audio.wav -vf hqdn3d=1.2:1.0:3.5:3.0 -c:v libx264 -preset medium -crf 21 -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -shortest out/follow-it-down.mp4
 ```
 

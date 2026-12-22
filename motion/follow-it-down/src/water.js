@@ -45,8 +45,8 @@ void main(){ vec2 p=vec2(gl_FragCoord.x,960.-gl_FragCoord.y)*2.; float g=grain()
 export const PUT = `#version 300 es
 in vec2 p;uniform vec2 uJit;uniform vec2 uPos,uHalf,uUV;uniform float uAng;out vec2 vU,vE;void main(){vE=p*.5+.5;vU=vE*uUV;float c=cos(uAng),s=sin(uAng);vec2 q=vec2(p.x*uHalf.x,-p.y*uHalf.y);q=vec2(c*q.x-s*q.y,s*q.x+c*q.y);vec2 a=uPos+q-uJit;gl_Position=vec4(a.x/540.-1.,1.-a.y/960.,0.,1.);}`;
 export const PUT_FS = `#version 300 es
-precision highp float;in vec2 vU,vE;uniform sampler2D uTx;uniform vec4 uTint;uniform vec4 uMul;uniform vec2 uFade;out vec4 o;
-void main(){vec4 c=texture(uTx,vU);c.rgb=c.rgb*uMul.rgb;c.rgb=mix(c.rgb,uTint.rgb*c.a,uTint.a);float e=uFade.x>0.?smoothstep(0.,uFade.x,min(min(vE.x,1.-vE.x),min(vE.y,1.-vE.y))):1.;if(uFade.y>0.)e*=smoothstep(0.,uFade.y,vE.y);o=c*uMul.a*e;}`;
+precision highp float;in vec2 vU,vE;uniform sampler2D uTx;uniform vec4 uTint;uniform vec4 uMul;uniform vec3 uFade;out vec4 o;
+void main(){vec4 c=texture(uTx,vU);c.rgb=c.rgb*uMul.rgb;c.rgb=mix(c.rgb,uTint.rgb*c.a,uTint.a);float e=uFade.x>0.?smoothstep(0.,uFade.x,min(min(vE.x,1.-vE.x),min(vE.y,1.-vE.y))):1.;if(uFade.y>0.)e*=smoothstep(0.,uFade.y,vE.y);if(uFade.z>0.)e*=smoothstep(0.,uFade.z,1.-vE.y);o=c*uMul.a*e;}`;
 
 // ---------------------------------------------------------------- the thing we follow. One mesh, two readings: a drifting bell, or a carrier bag.
 const NOFRAG = COMMON.replace(/^vec2 P\(\).*$/m, '').replace(/^float grain\(\).*$/m, '');

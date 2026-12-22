@@ -196,5 +196,5 @@ mix = np.stack([np.fft.irfft(np.fft.rfft(mix[:, c])*eq, N) for c in (0, 1)], 1)
 if '--stems' in sys.argv:
     for k, b in st.items(): print(f'{k:6s} rms/bar', ' '.join(f'{20*np.log10(b[int(i*BAR*SR):int((i+1)*BAR*SR)].std()+1e-9):6.1f}' for i in range(20)))
     print('mix    peak  ', ' '.join(f'{np.abs(mix[int(i*BAR*SR):int((i+1)*BAR*SR)]).max():6.2f}' for i in range(20)))
-x = mix*10**(float(sys.argv[2])/20); pk = np.abs(x).max(); ceil = .70; need = np.minimum(1, ceil/np.maximum(np.abs(x).max(1), 1e-9)); w = int(.006*SR); gr = uniform_filter1d(minimum_filter1d(need, 2*w+1, mode='wrap'), 2*w+1, mode='wrap'); x = np.tanh(x*gr[:, None]*1.05)/np.tanh(1.05)*.87
+x = mix*10**(float(sys.argv[2])/20); pk = np.abs(x).max(); ceil = .70; need = np.minimum(1, ceil/np.maximum(np.abs(x).max(1), 1e-9)); w = int(.006*SR); gr = uniform_filter1d(minimum_filter1d(need, 2*w+1, mode='wrap'), 2*w+1, mode='wrap'); x = np.tanh(x*gr[:, None]*1.05)/np.tanh(1.05)*.82
 wavfile.write(sys.argv[1], SR, (np.clip(x, -1, 1)*32767).astype(np.int16)); print('pre-peak', round(float(pk), 2), 'max GR dB', round(float(20*np.log10(gr.min())), 1))
