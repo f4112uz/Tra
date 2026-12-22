@@ -174,7 +174,7 @@ void main(){ vec2 q=(P()-uPos)/uR; float g=grain(); float r=length(q); float px=
   if(uKind<.5){ float k=0.; for(int i=0;i<3;i++){float f=3.+float(i)*4.; vec3 cc=s*f; vec3 id=floor(cc); vec3 fr=fract(cc)-.5; float h=h3(id); float dd=length(fr)/(.15+.28*h); k+=(smoothstep(1.,.85,dd)*-.22+smoothstep(.12,.0,abs(dd-1.))*.14)*step(.45,h);} t=.55+k+.5*(fbm3(s*2.4)-.5);} // cratered
   else if(uKind<1.5) t=.5+1.0*(fbm3(s*2.8+3.)-.5)+.35*(fbm3(s*9.)-.5)+smoothstep(.86,.95,abs(s.y))*.8; // rusty
   else { float w=fbm3(vec3(s.x*2.2,s.y*7.,s.z*2.2)); float bn=s.y*(uKind<2.5?15.:9.)+w*(uKind<2.5?2.6:1.1); t=.5+.36*sin(bn)+.22*sin(bn*2.7+1.); if(uKind<2.5){vec2 sp=vec2(mod(lo-1.2+PI,2.*PI)-PI,(s.y-.32)*2.1); t=mix(t,.02,smoothstep(.36,.24,length(sp))*.9);} } // banded
-  float df=dot(n,normalize(vec3(.62,-.30,.42))); float v=smoothstep(-.18,.95,df+.13*g); vec3 alb=ramp(t+.05*g,uC0,uC1,uC2); vec3 col=alb*mix(vec3(.045,.05,.10),vec3(1.10,1.02,.94),v); col+=uC2*pow(1.-z,3.)*.35*sat(df+.3);
+  float df=dot(n,normalize(vec3(.62,-.30,.42))); float v=smoothstep(-.18,.95,df+.13*g); vec3 alb=ramp(t+.05*g,uC0,uC1,uC2); vec3 col=alb*mix(vec3(.045,.05,.10),vec3(1.10,1.02,.94),v); col+=uC2*pow(1.-z,3.)*.35*sat(df+.3); if(uKind>2.5) col+=alb*vec3(.10,.12,.17)*(1.-v)+uC1*pow(1.-z,2.2)*.42*(1.-v); // ringed worlds get light bounced off the rings, so the night side stays readable
   float a=smoothstep(1.+px,1.-px,r); c=mix(c,vec4(col,1.),a); }
  c=mix(c,vec4(rc*mix(1.,.35,step(r,1.)*0.),1.),ring*step(0.,rq.y)*.95); o=c*uA; }`;
 
