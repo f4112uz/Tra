@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Follow It Down</title>
+<style>html,body{margin:0;background:#021018;height:100%;display:grid;place-items:center}canvas{height:100vh;aspect-ratio:9/16;display:block}</style>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import * as film from './src/film.js';
+const c=document.getElementById('c');
+try{await film.init(c);window.film=film;window.ready=true;}catch(e){window.err=String(e.stack||e);console.error(e);}
+window.frame=async(t,n,id)=>{film.render(t,n);const r=await fetch('/__frame/'+id,{method:'POST',body:film.pixels()});return r.ok;};
+// open in a browser with a GPU for a live preview: ?play
+if(location.search.includes('play')){const a=new Audio('out/audio.wav');a.loop=true;const s=performance.now();c.onclick=()=>a.play();const go=()=>{film.render(a.paused?((performance.now()-s)/1000)%60:a.currentTime%60,1);requestAnimationFrame(go)};go();}
+</script>
