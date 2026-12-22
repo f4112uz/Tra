@@ -9,7 +9,7 @@ It is a plastic bag. One really was found at that depth.
 
 ## Clues planted before the twist
 
-- The "jellyfish" is the same mesh as the bag. Its four trailing arms are the handles, and THANK YOU is faintly printed on it upside down.
+- The "jellyfish" is the same mesh as the bag, upside down. Its trailing arms are the handles.
 - The turtle tries to eat it. Turtles often mistake bags for jellyfish ([NOAA Fisheries](https://www.fisheries.noaa.gov/feature-story/what-can-you-do-help-sea-turtles)).
 - There is a quiet crinkle of plastic under the first seconds, and again when the turtle nibbles.
 - Real jellyfish glow at 1,000 m. This one does not.
