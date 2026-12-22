@@ -1,7 +1,7 @@
 # Follow It Down
 
 A 60 s, 1080×1920, 60 fps looping motion graphic: one unbroken dive from the surface to the bottom of the Mariana Trench.
-Finished film: `final/follow-it-down.mp4`.
+Finished film: `final/follow-it-down.mp4`. With narration: `final/follow-it-down-narrated.mp4` (script in `narration.txt`, see `../voiceover`).
 
 We follow a jellyfish past everything on the way down: a turtle, the deepest scuba dive, an upside-down skyscraper, an anglerfish,
 a sperm whale, the Titanic, the deepest fish ever filmed, an upside-down Everest. At 10,898 m a submersible's lights come on, and it was never a jellyfish.

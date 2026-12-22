@@ -1,7 +1,7 @@
 # The Signal
 
 A 40 s, 1080×1920, 60 fps looping short story, told as a motion graphic.
-Finished film: `final/the-signal.mp4`.
+Finished film: `final/the-signal.mp4`. With narration: `final/the-signal-narrated.mp4` (script in `narration.txt`, see `../voiceover`).
 
 Space sends Earth one word: COME. An astronaut follows it for 31 years, to a black hole, and finds a wreck already there:
 the same ship, the same name on the helmet, and himself inside it. He sends a warning back in time, DON'T COME, but only one word gets through.

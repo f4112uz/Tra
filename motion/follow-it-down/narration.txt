@@ -1,0 +1,18 @@
+# George's script. Times follow the captions in src/film.js. The garbage truck line is shorter than its caption so it is not rushed.
+0.30-3.35 | This is sinking to the deepest place on Earth.
+3.60-5.10 | Follow it down.
+5.60-8.50 | Forty metres. Most divers stop here.
+10.10-12.70 | The deepest scuba dive in history.
+14.35-16.90 | The tallest building would end here.
+18.20-20.45 | The last sunlight dies here.
+21.55-23.80 | Not every light is a friend.
+27.00-29.80 | Sperm whales dive this deep.
+31.90-34.70 | The Titanic.
+36.25-38.80 | The deepest fish ever filmed.
+39.72-41.95 | Mount Everest would end here.
+42.15-44.75 | Pressure. Like a car, on your fingernail.
+45.05-47.72 | More people have been to space than here.
+49.15-51.25 | It was never a jellyfish.
+51.38-54.12 | A plastic bag was found at this depth.
+54.25-57.20 | A garbage truck of plastic, every minute.
+57.40-59.30 | This video, was one minute.
