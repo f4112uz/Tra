@@ -29,7 +29,7 @@ export const settle = (t: number, at: number, dur = 0.7) => {
 };
 
 /** Builds something once per mount. */
-const useOnce = <X,>(make: () => X) => useMemo(make, []); // eslint-disable-line react-hooks/exhaustive-deps
+export const useOnce = <X,>(make: () => X) => useMemo(make, []); // eslint-disable-line react-hooks/exhaustive-deps
 
 export type Shot = { eye: V3; look: V3; fov: number };
 
@@ -111,6 +111,8 @@ export const Studio: React.FC<
     shadow?: number;
     aim?: V3;
     top?: boolean;
+    /** Objects float in front of a wall instead of standing on a floor. */
+    wall?: boolean;
     children: React.ReactNode;
   }
 > = ({
@@ -121,6 +123,7 @@ export const Studio: React.FC<
   shadow = 0.24,
   aim = [0, 0, 0],
   top = false,
+  wall = false,
   children,
 }) => {
   const v = useVideoConfig();
@@ -148,11 +151,11 @@ export const Studio: React.FC<
       {KEY.map((p, i) => (
         <directionalLight
           key={i}
-          position={[
-            p[0] + aim[0],
-            p[1] + aim[1],
-            p[2] * (top ? -1 : 1) + aim[2],
-          ]}
+          position={
+            wall
+              ? [p[0] + aim[0], p[2] + aim[1], p[1] + aim[2]]
+              : [p[0] + aim[0], p[1] + aim[1], p[2] * (top ? -1 : 1) + aim[2]]
+          }
           target={target}
           intensity={2.2 / KEY.length}
           castShadow
@@ -169,8 +172,8 @@ export const Studio: React.FC<
         />
       ))}
       <mesh
-        position={[aim[0], 0, aim[2]]}
-        rotation-x={-Math.PI / 2}
+        position={wall ? [aim[0], aim[1], -0.4] : [aim[0], 0, aim[2]]}
+        rotation-x={wall ? 0 : -Math.PI / 2}
         receiveShadow
       >
         <circleGeometry args={[reach * 0.96, 96]} />
@@ -189,7 +192,7 @@ export const Studio: React.FC<
 const floor = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)];
 
 export type Finish = "porcelain" | "graphite" | "emerald" | "satin";
-const FINISH: Record<Finish, THREE.MeshPhysicalMaterialParameters> = {
+export const FINISH: Record<Finish, THREE.MeshPhysicalMaterialParameters> = {
   porcelain: {
     color: "#eaedeb",
     roughness: 0.5,
@@ -219,7 +222,7 @@ const FINISH: Record<Finish, THREE.MeshPhysicalMaterialParameters> = {
   },
 };
 /** Lamps cast light and shadow, but only the soft boxes show up as reflections. */
-const soften = (m: THREE.MeshPhysicalMaterial) => {
+export const soften = (m: THREE.MeshPhysicalMaterial) => {
   m.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <lights_fragment_end>",
@@ -275,6 +278,14 @@ const ao = (() => {
     return tex;
   };
 })();
+
+/** Hides stray slivers of the parts of a stroke that are below the floor. */
+export const Ground: React.FC = () => (
+  <mesh renderOrder={-1} position-y={-0.01} rotation-x={-Math.PI / 2}>
+    <planeGeometry args={[120, 120]} />
+    <meshBasicMaterial colorWrite={false} />
+  </mesh>
+);
 
 export type Bar = { x: number; z?: number; h: number };
 const DEEP = 16;
@@ -418,7 +429,7 @@ export const Slot: React.FC<{
   );
 };
 
-const slab = (w: number, r: number, d: number, b: number) => {
+export const slab = (w: number, r: number, d: number, b: number) => {
   const x = w / 2 - b;
   const s = new THREE.Shape();
   s.moveTo(-x + r, -x);
@@ -443,7 +454,7 @@ const slab = (w: number, r: number, d: number, b: number) => {
 
 /** Logo geometry, straight from the mark: 36 units wide, strokes 4.6 thick. */
 export const MARK = 36 / 2.3; // tile width for a stroke radius of 1
-const LOGO = [
+export const LOGO = [
   { from: [12.8, 12.8], to: [12.8, 27.2], tint: "#ffffff" },
   { from: [18.7, 20], to: [27.5, 11.8], tint: "#c6f3dc" },
   { from: [18.7, 20], to: [27.5, 28.2], tint: "#ffffff" },

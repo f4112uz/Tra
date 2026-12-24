@@ -31,7 +31,9 @@
   "scripts": {
     "dev": "remotion studio",
     "sound": "python3 audio/soundtrack.py && ffmpeg -y -loglevel error -i out_mix.wav -af loudnorm=I=-14:TP=-1.2:LRA=9 -ar 48000 -c:a pcm_s16le public/soundtrack.wav && rm out_mix.wav",
+    "sound:what": "python3 audio/soundtrack_what.py && ffmpeg -y -loglevel error -i out_mix.wav -af loudnorm=I=-14:TP=-1.2:LRA=9 -ar 48000 -c:a pcm_s16le public/soundtrack-what.wav && rm out_mix.wav",
     "render": "remotion render Koveno-16x9 out/koveno-ad-16x9.mp4 && remotion render Koveno-9x16 out/koveno-ad-9x16.mp4",
+    "render:what": "remotion render What-16x9 out/what-is-koveno-16x9.mp4 && remotion render What-9x16 out/what-is-koveno-9x16.mp4",
     "lint": "eslint src && tsc"
   },
   "allowScripts": {

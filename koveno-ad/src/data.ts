@@ -6,7 +6,8 @@
 const AHT = 360;
 const SLA = 180;
 
-const needed = (perHour: number) => {
+/** Agents to schedule so that `hit` of tickets are answered in time. */
+export const needed = (perHour: number, hit = 0.9) => {
   const a = (perHour * AHT) / 3600;
   for (let n = Math.ceil(a + 1); ; n++) {
     let term = 1;
@@ -16,7 +17,7 @@ const needed = (perHour: number) => {
       term = (term * a) / (k + 1);
     }
     const wait = term / (term + (1 - a / n) * sum);
-    if (wait * Math.exp((-(n - a) * SLA) / AHT) <= 0.1)
+    if (wait * Math.exp((-(n - a) * SLA) / AHT) <= 1 - hit + 1e-9)
       return Math.ceil(n / 0.85);
   }
 };
@@ -30,7 +31,7 @@ const CURVE = [42, 55, 68, 77, 84, 82, 79, 72, 64, 55, 46, 36];
 const DAY_LOAD = [0.94, 0.9, 1, 0.88, 0.84, 0.55, 0.48];
 
 export const tickets = DAY_LOAD.map((d) => CURVE.map((v) => Math.round(v * d)));
-export const required = tickets.map((day) => day.map(needed));
+export const required = tickets.map((day) => day.map((n) => needed(n)));
 
 /**
  * Wednesday's roster, top to bottom: who, and when their 8 hours start. All 13
@@ -71,3 +72,7 @@ if (
   ROSTER.length !== 13
 )
   throw new Error("The ad says 84 tickets need 13 agents");
+
+/** Raising the target from 90% to 98% at noon takes three more agents. */
+export const STRICT = needed(tickets[WED][NOON], 0.98);
+if (STRICT !== 16) throw new Error("The explainer says a 98% target needs 16");
