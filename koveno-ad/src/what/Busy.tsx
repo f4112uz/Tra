@@ -119,12 +119,14 @@ export const Busy: React.FC<{ t: number }> = ({ t }) => {
     x < 0 ? smooth((front - x) / 1.4 + 0.2) * (t < READ - 0.2 ? 0 : 1) : 0;
 
   const go = ramp(t, READ - 0.5, 3.6, 0, 1, inOut);
+  // The tall frame holds two days at a time: rest on the past, then follow the line.
+  const pan = ramp(t, READ + 1.15, 2.3, 0, 1, inOut);
   const drift = ramp(t, W.scenes.busy[0], e - W.scenes.busy[0], 0, 1, linear);
   const az = mix(0, tall ? 0.42 : 0.44, go) + 0.06 * drift;
   const el = mix(0.035, 0.24, go);
   const dist = tall ? mix(76, 47, go) : mix(44, 33.5, go);
   const look: [number, number, number] = tall
-    ? [mix(-5, 7.6, go), mix(3.6, 3.9, go), 0]
+    ? [mix(-6.4, 7.6, pan), mix(3.6, 3.9, go), 0]
     : [mix(-3, 6.2, go), mix(3.35, 3.2, go), 0];
   const shot: Shot = {
     eye: [
@@ -149,7 +151,7 @@ export const Busy: React.FC<{ t: number }> = ({ t }) => {
   const tip = project([noon, height(noon) + R * 2, 0]);
   const note = ramp(t, PEAK, 0.5) * (1 - ramp(t, e - 0.34, 0.14, 0, 1, linear));
   const lead = tall ? 74 : 64;
-  const names = [-3, -2, -1, 0, 1, 2, 3, 4];
+  const names = [...(tall ? [-4] : []), -3, -2, -1, 0, 1, 2, 3, 4];
   return (
     <Paper>
       <Studio {...shot} reach={17} aim={[look[0], 0, 0]}>
