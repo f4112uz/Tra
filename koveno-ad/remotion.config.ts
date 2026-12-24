@@ -10,7 +10,7 @@ import { Config } from "@remotion/cli/config";
 Config.setRspack(true);
 Config.setVideoImageFormat("jpeg");
 Config.setJpegQuality(95);
-Config.setCrf(17);
+Config.setCrf(15);
 Config.setPixelFormat("yuv420p");
 Config.setColorSpace("bt709");
 Config.setAudioBitrate("256k");

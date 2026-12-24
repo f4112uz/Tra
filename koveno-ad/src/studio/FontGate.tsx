@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useDelayRender } from "remotion";
 import { fontsReady } from "../theme";
 
-/** Text gets baked into 3D textures, so hold every frame until fonts load. */
+/** Holds every frame until the font is loaded. */
 export const FontGate: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {

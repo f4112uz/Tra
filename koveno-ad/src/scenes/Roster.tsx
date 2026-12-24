@@ -1,335 +1,319 @@
 import React from "react";
-import { AbsoluteFill } from "remotion";
-import { DAYS, FIXES, type Shift, WALL, WED } from "../data";
-import { c, inOut, pop, lit, set, T, useTall } from "../theme";
-import { Headline } from "../type";
+import { LOCAL, ROSTER, SHIFT } from "../data";
+import { c, inOut, linear, T, useTall } from "../theme";
 import {
-  Agent,
-  Block,
-  blink,
-  Confetti,
-  Contact,
-  hop,
-  knock,
-  Label,
-  landing,
+  mix,
+  Pill,
   ramp,
-  roundedBox,
-  Set3D,
-  Sign,
-  Slab,
-  type V3,
-} from "../toys/kit";
+  settle,
+  type Shot,
+  Slot,
+  Studio,
+  useProject,
+} from "../studio/kit";
+import { arrive, Headline, Paper } from "../type";
 
 const {
-  generateClick: GO,
+  generateClick: BUILD,
   gapShow: GAP,
   fixClicks: FIX,
   covered: DONE,
+  publishClick: CLICK,
+  phones: SEEN,
 } = T.sfx;
-const SHIFT: Record<Shift, [string, string]> = {
-  Morning: [c.yellow, c.ink],
-  Mid: [c.sky, c.white],
-  Evening: [c.grape, c.white],
-};
+const GATHER = 20.78;
 
-/** The roster is a wall of shifts. A gap is a hole you can see, then fill. */
+/** Agents lie down into shifts, the gaps fill, then three shifts become one button and three clocks. */
 export const Roster: React.FC<{ t: number }> = ({ t }) => {
-  const [s, e] = T.scenes.roster;
   const tall = useTall();
-  // The tall frame shows the working week so names stay readable.
-  const days = tall ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5, 6];
-  const bw = tall ? 1.62 : 2.02;
-  const bh = tall ? 1.1 : 0.8;
-  const x = (i: number) => (i - (days.length - 1) / 2) * (bw + 0.06);
-  const y = (r: number) => 0.72 + bh / 2 + r * (bh + 0.03);
-  const wx = x(WED);
+  const [s] = T.scenes.roster;
+  const e = T.scenes.publish[1];
+  const g = tall
+    ? { hour: 0.49, mid: 0, row: 0.58, top: -1.5, r: 0.205 }
+    : { hour: 0.69, mid: 3.72, row: 0.685, top: -3.95, r: 0.255 };
+  const x = (hour: number) => g.mid + (hour - 12) * g.hour;
+  const z = (row: number) => g.top + row * g.row;
+  const len = SHIFT * g.hour - 0.08;
+  const push = ramp(t, s, e - s, 0, 1, linear);
+  const shot: Shot = tall
+    ? { eye: [0, 105 - push * 2.6, 20], look: [0, 0, 0], fov: 8 }
+    : { eye: [0, 78 - push * 2, 14], look: [0, 0, 0], fov: 8 };
+  const project = useProject(shot);
+  const away = ramp(t, GATHER, 0.4, 0, 1, inOut);
 
-  const zoom =
-    ramp(t, GAP - 0.2, 0.6, 0, 1, inOut) -
-    ramp(t, DONE + 0.02, 0.6, 0, 1, inOut);
-  const jolt =
-    FIX.reduce((a, f) => a + knock(t, f, 0.16), 0) + knock(t, GO, 0.08);
-  const drift = ramp(t, s - 0.26, e - s + 0.4, -1, 1, (n) => n);
-  const look: V3 = tall
-    ? [wx * zoom * 0.3, 4.6, 0]
-    : [wx * zoom * 0.08, 3.2, 0];
-  const eye: V3 = tall
-    ? [drift * 2, 7.6 + jolt, 28 - zoom * 1]
-    : [drift * 2 + wx * zoom * 0.08, 5.2 + jolt, 23.4 - zoom * 1];
+  // Where the three end up: one button, then three full-width shifts.
+  const button = tall
+    ? { z: 0.4, r: 0.66, len: 5 }
+    : { z: 0.5, r: 0.86, len: 7 };
+  const full = tall
+    ? { z: 0.2, gap: 2, r: 0.72, len: 6.95 }
+    : { z: -0.42, gap: 2.02, r: 0.79, len: 16.55 };
+  const press =
+    ramp(t, CLICK - 0.09, 0.09, 0, 1, linear) *
+    (1 - settle(t, CLICK + 0.02, 0.5));
+  const bye = ramp(t, e - 0.3, 0.3, 0, 1, (n) => n * n);
 
-  const press = ramp(t, GO - 0.1, 0.1, 0, 1, inOut) - ramp(t, GO + 0.03, 0.2);
-  const btnIn = ramp(t, s - 0.2, 0.3, 0.001, 1, pop);
-  const btnOut = ramp(t, GO + 0.12, 0.22, 0, 1, (n) => n * n);
-  const alarm = t >= GAP && t < DONE ? 0.5 + 0.5 * Math.cos((t - GAP) * 14) : 0;
-  const sign =
-    ramp(t, GAP + 0.04, 0.3, 0, 1, pop) - ramp(t, FIX[0] - 0.1, 0.14);
-  const ok = ramp(t, DONE + 0.04, 0.34, 0, 1, pop);
+  let f = 0;
+  const rows = ROSTER.map((p, i) => {
+    if (!p.fix) {
+      const k = ramp(t, BUILD - 0.12 + i * 0.045, 0.75);
+      const l = len * k * (1 - away);
+      // Grows from its first hour; leaves towards its last.
+      const left = x(p.start) + 0.04;
+      return {
+        ...p,
+        i,
+        x: away > 0 ? left + len - l / 2 : left + l / 2,
+        z: z(i),
+        len: l,
+        r: g.r,
+        y: 0,
+        ink:
+          ramp(t, BUILD + 0.25 + i * 0.045, 0.3, 0, 1, linear) *
+          (1 - ramp(t, GATHER - 0.05, 0.15, 0, 1, linear)),
+        fixN: -1,
+      };
+    }
+    const n = f++;
+    const k = ramp(t, FIX[n] - 0.05, 0.55);
+    const m = ramp(t, GATHER + n * 0.02, 0.42, 0, 1, inOut);
+    const o = ramp(t, CLICK + 0.12 + n * 0.05, 0.8);
+    const l = len * k;
+    const left = x(p.start) + 0.04;
+    const mid = mix(left + l / 2, 0, m);
+    return {
+      ...p,
+      i,
+      x: mid,
+      z: mix(mix(z(i), button.z, m), full.z + n * full.gap, o),
+      len: mix(mix(l, button.len, m), full.len, o) * (1 - bye),
+      r: mix(mix(g.r, button.r, m), full.r, o),
+      y: 0.3 * m * (1 - o) * (1 - press),
+      ink:
+        ramp(t, FIX[n] + 0.16, 0.25, 0, 1, linear) *
+        (1 - ramp(t, GATHER - 0.05, 0.15, 0, 1, linear)),
+      fixN: n,
+    };
+  });
+
+  const alarm = (n: number) =>
+    ramp(t, GAP - 0.05 + n * 0.07, 0.3, 0, 1, linear) *
+    (1 - ramp(t, FIX[n] + 0.25, 0.15, 0, 1, linear));
+  const lineIn = ramp(t, BUILD - 0.2, 0.8, 0, 1, inOut);
+  const lineOut = 1 - ramp(t, GATHER - 0.05, 0.25, 0, 1, linear);
+  const zA = z(-0.85);
+  const zB = z(12.75);
+  const head = project([x(12), 0, zA]);
+  const good = t >= DONE;
+  const bad = t >= GAP && !good;
+  const label = project([0, button.r + 0.3 * (1 - press), button.z]);
+  const unit = project([1, 0, 0]).x - project([0, 0, 0]).x;
+  const ripple = ramp(t, CLICK, 0.8);
   return (
-    <AbsoluteFill style={{ background: lit(set.roster) }}>
-      <Headline
-        t={t}
-        vo="6"
-        to={4}
-        rows={tall ? [2, 2] : [4]}
-        size={tall ? 176 : 168}
-        out={17.84}
-      />
-      <Headline
-        t={t}
-        vo="6"
-        from={5}
-        rows={tall ? [4, 3, 3] : [4, 6]}
-        size={tall ? 113 : 132}
-        accent={{ gaps: c.coral, fix: c.greenDeep }}
-        big={["gaps", "fix"]}
-      />
-      <Set3D
-        eye={eye}
-        look={look}
-        fov={tall ? 34 : 26}
-        sun={[-7, 13, 11]}
-        reach={13}
-        shade="#1f1147"
-        shadeOpacity={0.22}
-        roll={jolt * 0.03}
+    <Paper>
+      <Studio {...shot} reach={11} shadow={mix(0.24, 0.17, away)} top>
+        <mesh
+          position={[x(12), 0.008, zA + ((zB - zA) * lineIn) / 2]}
+          rotation-x={-Math.PI / 2}
+          renderOrder={1}
+        >
+          <planeGeometry
+            args={[tall ? 0.022 : 0.026, Math.max(0.001, (zB - zA) * lineIn)]}
+          />
+          <meshBasicMaterial
+            color={good ? c.green : bad ? c.red : "#aab2ae"}
+            transparent
+            opacity={lineOut}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+        {rows.map((p) => (
+          <React.Fragment key={p.i}>
+            {p.fix ? (
+              <Slot
+                x={x(p.start) + 0.04 + len / 2}
+                z={z(p.i)}
+                len={len}
+                r={g.r}
+                color={c.red}
+                opacity={alarm(p.fixN)}
+              />
+            ) : null}
+            <Pill
+              x={p.x}
+              z={p.z}
+              len={p.len}
+              r={p.r}
+              y={p.y}
+              finish={p.fix ? "satin" : "graphite"}
+            />
+          </React.Fragment>
+        ))}
+        {t > CLICK && ripple < 1 ? (
+          <Slot
+            x={0}
+            z={button.z}
+            len={button.len + ripple * 2.6}
+            line={0.045}
+            r={button.r + ripple * 1.3}
+            color={c.green}
+            opacity={0.5 * (1 - ripple)}
+          />
+        ) : null}
+      </Studio>
+
+      <div
+        style={{
+          position: "absolute",
+          left: head.x,
+          top: head.y - 12,
+          translate: "-50% -100%",
+          opacity: ramp(t, BUILD, 0.3, 0, 1, linear) * lineOut,
+          textAlign: "center",
+          whiteSpace: "nowrap",
+          fontWeight: 600,
+          fontSize: tall ? 34 : 30,
+          letterSpacing: "-0.025em",
+          fontVariantNumeric: "tabular-nums",
+          color: good ? c.green : bad ? c.red : c.soft,
+        }}
       >
-        <Contact
-          w={x(days.length - 1) * 2 + bw + 2.4}
-          d={3.6}
-          color="#1f1147"
-          strength={0.5}
-        />
-        {days.map((d, i) => {
-          const wed = d === WED;
-          const dayIn = ramp(t, s - 0.2 + i * 0.03, 0.3, 0.001, 1, pop);
-          const cheer =
-            hop(t, DONE + 0.06 + Math.abs(i - WED) * 0.05, 0.34) * 0.55;
-          const flash =
-            ramp(t, DONE + 0.02 + Math.abs(i - WED) * 0.05, 0.1) -
-            ramp(t, DONE + 0.2 + Math.abs(i - WED) * 0.05, 0.5);
-          const quiet =
-            t >= GAP && t < DONE && !wed ? 0.5 * ramp(t, GAP, 0.2) : 0;
-          return (
-            <group key={d}>
-              <Block
-                size={[bw, 0.62, 1.5]}
-                r={0.14}
-                color={
-                  wed && t >= GAP && t < DONE
-                    ? c.coral
-                    : wed && t >= DONE
-                      ? c.green
-                      : c.ink
-                }
-                position={[x(i), 0.33, 0]}
-                scale={dayIn}
-              >
-                <Label
-                  text={DAYS[d]}
-                  w={bw * 0.9}
-                  h={0.5}
-                  size={tall ? 0.44 : 0.4}
-                  color={c.white}
-                  position={[0, 0, 0.756]}
-                />
-              </Block>
-              {WALL[d].map(([name, shift], r) => {
-                const l = landing(
-                  t,
-                  GO + 0.2 + r * 0.165 + i * 0.045,
-                  13,
-                  0.34,
-                );
-                const [color, ink] = SHIFT[shift];
-                return l.seen ? (
-                  <Block
-                    key={r}
-                    size={[bw, bh, 1.2]}
-                    r={0.16}
-                    color={color}
-                    glow={0.35 * flash}
-                    position={[
-                      x(i),
-                      y(r) + l.y * 0.9 + cheer * (0.4 + r * 0.2),
-                      -quiet * 0.9,
-                    ]}
-                    scale={[1 + 0.05 * l.squash, 1 - 0.07 * l.squash, 1]}
-                  >
-                    <Label
-                      text={name}
-                      w={bw * 0.92}
-                      h={bh * 0.8}
-                      size={tall ? 0.5 : 0.48}
-                      color={ink}
-                      position={[0, 0, 0.606]}
-                    />
-                  </Block>
-                ) : null;
-              })}
-              {wed
-                ? FIXES.map((name, j) => {
-                    const r = 2 + j;
-                    const l = landing(t, FIX[j], 8, 0.26);
-                    return (
-                      <group key={name}>
-                        {t >= GAP && t < FIX[j] ? (
-                          <mesh
-                            geometry={roundedBox(
-                              bw * 0.98,
-                              bh * 0.96,
-                              1.1,
-                              0.16,
-                            )}
-                            position={[x(i), y(r), 0]}
-                            scale={ramp(t, GAP + j * 0.05, 0.26, 0.001, 1, pop)}
-                            renderOrder={4}
-                          >
-                            <meshStandardMaterial
-                              color={c.coral}
-                              transparent
-                              opacity={0.26 + 0.34 * alarm}
-                              emissive={c.coral}
-                              emissiveIntensity={0.5}
-                              depthWrite={false}
-                            />
-                          </mesh>
-                        ) : null}
-                        {l.seen ? (
-                          <Block
-                            size={[bw, bh, 1.2]}
-                            r={0.16}
-                            color={c.green}
-                            position={[
-                              x(i),
-                              y(r) + l.y + cheer * (0.4 + r * 0.2),
-                              0,
-                            ]}
-                            scale={[1 + 0.07 * l.squash, 1 - 0.1 * l.squash, 1]}
-                          >
-                            <Label
-                              text={name}
-                              w={bw * 0.92}
-                              h={bh * 0.8}
-                              size={tall ? 0.5 : 0.48}
-                              color={c.white}
-                              position={[0, 0, 0.606]}
-                            />
-                          </Block>
-                        ) : null}
-                      </group>
-                    );
-                  })
-                : null}
-            </group>
-          );
-        })}
-        {btnOut < 1 ? (
-          <group
-            position={[0, 0.9 - btnOut * 3, 4.6]}
-            rotation={[-0.12, 0, 0]}
-            scale={btnIn}
+        {good
+          ? "13 of 13 at noon"
+          : bad
+            ? "10 of 13 at noon"
+            : "Wednesday, 12:00"}
+      </div>
+
+      {rows.map((p) => {
+        const at = project([x(p.start) + 0.04 + g.r * 1.15, g.r, z(p.i)]);
+        return p.ink > 0 ? (
+          <div
+            key={p.i}
+            style={{
+              position: "absolute",
+              left: at.x,
+              top: at.y,
+              translate: "0 -50%",
+              color: "#fff",
+              fontWeight: 500,
+              fontSize: tall ? 25 : 25,
+              letterSpacing: "-0.01em",
+              opacity: p.ink,
+            }}
           >
-            <Block
-              size={[tall ? 6.2 : 6.8, 1.5, 0.7]}
-              r={0.32}
-              color={c.ink}
-              position={[0, 0, -0.35]}
-            />
-            <Block
-              size={[tall ? 5.7 : 6.3, 1.15, 0.7]}
-              r={0.3}
-              color={c.green}
-              position={[0, 0, 0.16 - press * 0.34]}
+            {p.name}
+          </div>
+        ) : null;
+      })}
+
+      <div
+        style={{
+          position: "absolute",
+          left: label.x,
+          top: label.y - 2,
+          translate: "-50% -50%",
+          scale: String(1 - press * 0.03),
+          color: "#fff",
+          fontWeight: 600,
+          fontSize: unit * button.r * 0.98,
+          letterSpacing: "-0.04em",
+          opacity:
+            ramp(t, CLICK - 0.32, 0.2, 0, 1, linear) *
+            (1 - ramp(t, CLICK + 0.05, 0.09, 0, 1, linear)),
+        }}
+      >
+        Publish
+      </div>
+
+      {LOCAL.map((p, n) => {
+        const y = project([0, full.r, full.z + n * full.gap]).y;
+        const a = project([
+          -full.len / 2 + full.r * 0.95,
+          full.r,
+          full.z + n * full.gap,
+        ]).x;
+        const b = project([
+          full.len / 2 - full.r * 0.95,
+          full.r,
+          full.z + n * full.gap,
+        ]).x;
+        const out = 1 - ramp(t, e - 0.34, 0.14, 0, 1, linear);
+        return t > SEEN[n] - 0.1 ? (
+          <div
+            key={p.name}
+            style={{
+              position: "absolute",
+              left: a,
+              width: b - a,
+              top: y,
+              translate: "0 -50%",
+              opacity: out,
+            }}
+          >
+            <div
+              style={{
+                ...arrive(t, SEEN[n], 14),
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                color: "#fff",
+                letterSpacing: "-0.04em",
+                lineHeight: 1,
+              }}
             >
-              <Label
-                text="Generate roster"
-                w={5.4}
-                h={0.9}
-                size={0.66}
-                weight={800}
-                color={c.white}
-                position={[0, 0, 0.356]}
-              />
-            </Block>
-          </group>
-        ) : null}
-        {sign > 0.01 ? (
-          <group
-            position={[wx, y(3), 0.95]}
-            rotation={[0, 0, 0.06 * Math.sin(t * 22) * alarm]}
-            scale={Math.max(0.001, sign)}
-          >
-            <Slab w={bw * 1.16} h={bh * 2.15} d={0.4} r={0.3} color={c.coral}>
-              <Label
-                text="3"
-                w={bw}
-                h={bh * 1.5}
-                size={bh * 1.35}
-                weight={900}
-                color={c.white}
-                position={[0, bh * 0.28, 0.206]}
-              />
-              <Label
-                text="short"
-                w={bw}
-                h={bh * 0.7}
-                size={bh * 0.52}
-                weight={800}
-                color={c.white}
-                position={[0, -bh * 0.62, 0.206]}
-              />
-            </Slab>
-          </group>
-        ) : null}
-        {ok > 0 ? (
-          <group
-            position={[wx, y(0) + bh * 0.5 + 0.08 * Math.sin(t * 4), 1.5]}
-            scale={Math.max(0.001, ok)}
-          >
-            <Sign
-              top="Covered ✓"
-              w={3.7}
-              h={1.2}
-              color={c.green}
-              ink={c.white}
-            />
-          </group>
-        ) : null}
-        <Confetti
-          t={t}
-          at={DONE + 0.03}
-          origin={[wx, y(4), 0.8]}
-          n={48}
-          power={9}
-          spread={5.5}
-        />
-        {[-1, 1].map((side, i) => {
-          // Beside the wall in the wide frame, up on top of it in the tall one.
-          const l = landing(t, GO + 1.12 + i * 0.1, 8, 0.32);
-          const px = side * (x(days.length - 1) + (tall ? 0 : 1.6));
-          const wave = hop(t, DONE + 0.16, 0.34) * 0.55;
-          const glance = ramp(t, GAP + 0.08, 0.2, 0, 1, inOut);
-          return l.seen ? (
-            <Agent
-              key={side}
-              position={[px, tall ? y(4) + bh / 2 : 0, tall ? 0 : 1.4]}
-              lift={
-                l.y +
-                (tall ? wave * 1.2 : 0) +
-                hop(t, DONE + 0.2, 0.4) * 0.7 +
-                hop(t, DONE + 0.62, 0.32) * 0.5
-              }
-              squash={l.squash}
-              rotation={[0, -side * 0.75 * glance, 0]}
-              color={i ? c.coral : c.green}
-              contact={!tall}
-              scale={tall ? 0.8 : 1}
-              eyes={(t > GAP && t < DONE ? 1.5 : 1) * blink(t, i + 3)}
-            />
-          ) : null;
-        })}
-      </Set3D>
-    </AbsoluteFill>
+              <div
+                style={{
+                  fontWeight: 600,
+                  fontSize: tall ? 46 : 64,
+                  display: "flex",
+                  flexDirection: tall ? "column" : "row",
+                  alignItems: "baseline",
+                  gap: tall ? 8 : 26,
+                }}
+              >
+                {p.name}
+                <span
+                  style={{
+                    fontWeight: 500,
+                    fontSize: tall ? 32 : 40,
+                    letterSpacing: "-0.03em",
+                    color: "rgba(255,255,255,.78)",
+                  }}
+                >
+                  {p.city}
+                </span>
+              </div>
+              <div
+                style={{
+                  fontWeight: 600,
+                  fontSize: tall ? 68 : 80,
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
+                {p.hours.join(" – ")}
+              </div>
+            </div>
+          </div>
+        ) : null;
+      })}
+
+      <Headline
+        t={t}
+        parts={[
+          { vo: "6", to: 4, rows: tall ? [4] : [2, 2] },
+          { vo: "6", from: 4, rows: tall ? [5, 3, 3] : [2, 3, 3, 3] },
+        ]}
+        size={tall ? 90 : 96}
+        out={GATHER - 0.1}
+      />
+      <Headline
+        t={t}
+        parts={[{ vo: "7", from: 2, rows: tall ? [2, 2, 4] : [4, 4] }]}
+        size={tall ? 124 : 116}
+        out={e - 0.2}
+      />
+    </Paper>
   );
 };

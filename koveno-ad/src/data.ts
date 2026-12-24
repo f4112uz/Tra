@@ -33,71 +33,41 @@ export const tickets = DAY_LOAD.map((d) => CURVE.map((v) => Math.round(v * d)));
 export const required = tickets.map((day) => day.map(needed));
 
 /**
- * The roster wall: who is on at noon each day, bottom block first. Wednesday is
- * three short until FIXES drop in.
+ * Wednesday's roster, top to bottom: who, and when their 8 hours start. All 13
+ * are on at noon. The last three to join take the 07:00 shift.
  */
-export type Shift = "Morning" | "Mid" | "Evening";
-export const WALL: [string, Shift][][] = [
-  [
-    ["Ayu", "Morning"],
-    ["Tunde", "Morning"],
-    ["Riya", "Mid"],
-    ["Omar", "Mid"],
-    ["Sofia", "Evening"],
-  ],
-  [
-    ["Liam", "Morning"],
-    ["Ayu", "Morning"],
-    ["Dewi", "Mid"],
-    ["Riya", "Mid"],
-    ["Kofi", "Evening"],
-  ],
-  [
-    ["Dewi", "Mid"],
-    ["Sofia", "Evening"],
-  ],
-  [
-    ["Tunde", "Morning"],
-    ["Liam", "Morning"],
-    ["Omar", "Mid"],
-    ["Dewi", "Mid"],
-    ["Sofia", "Evening"],
-  ],
-  [
-    ["Ayu", "Morning"],
-    ["Kofi", "Morning"],
-    ["Riya", "Mid"],
-    ["Liam", "Mid"],
-    ["Sofia", "Evening"],
-  ],
-  [
-    ["Omar", "Morning"],
-    ["Kofi", "Morning"],
-    ["Dewi", "Mid"],
-    ["Tunde", "Mid"],
-    ["Mai", "Evening"],
-  ],
-  [
-    ["Mai", "Morning"],
-    ["Omar", "Morning"],
-    ["Kofi", "Mid"],
-    ["Liam", "Mid"],
-    ["Dewi", "Evening"],
-  ],
+export const SHIFT = 8;
+export const ROSTER: { name: string; start: number; fix?: boolean }[] = [
+  { name: "Omar", start: 5 },
+  { name: "Sofia", start: 5.5 },
+  { name: "Liam", start: 6 },
+  { name: "Dewi", start: 6 },
+  { name: "Kofi", start: 6.5 },
+  { name: "Ayu", start: 7, fix: true },
+  { name: "Riya", start: 7, fix: true },
+  { name: "Tunde", start: 7, fix: true },
+  { name: "Mai", start: 8 },
+  { name: "Noah", start: 8.5 },
+  { name: "Lena", start: 9 },
+  { name: "Arjun", start: 10 },
+  { name: "Zoe", start: 11 },
 ];
-export const FIXES = ["Ayu", "Riya", "Tunde"];
 
-/** The same Wednesday shift, 07:00 to 15:00 UTC, on three phones. */
+/** The same Wednesday shift, 07:00 to 15:00 UTC, as three people see it. */
 const local = (offset: number) =>
   [7, 15].map((h) => {
     const m = Math.round((h + offset) * 60);
     return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   });
-export const PHONES = [
+export const LOCAL = [
   { name: "Ayu", city: "Jakarta", hours: local(7) },
   { name: "Riya", city: "Bengaluru", hours: local(5.5) },
   { name: "Tunde", city: "Lagos", hours: local(1) },
 ];
 
-if (required[WED][NOON] !== 13)
+if (
+  tickets[WED][NOON] !== 84 ||
+  required[WED][NOON] !== 13 ||
+  ROSTER.length !== 13
+)
   throw new Error("The ad says 84 tickets need 13 agents");
