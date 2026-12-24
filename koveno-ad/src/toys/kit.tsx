@@ -570,16 +570,28 @@ export const Slab: React.FC<
     bevel?: number;
     color: string;
     rough?: number;
+    cast?: boolean;
     children?: React.ReactNode;
   } & Omit<React.ComponentProps<"group">, "children">
-> = ({ w, h, d, r, bevel = 0.08, color, rough = 0.4, children, ...rest }) => {
+> = ({
+  w,
+  h,
+  d,
+  r,
+  bevel = 0.08,
+  color,
+  rough = 0.4,
+  cast = true,
+  children,
+  ...rest
+}) => {
   const key = [w, h, d, r, bevel].join();
   if (!slabs.has(key)) {
     slabs.set(key, slab(w, h, d, r, bevel));
   }
   return (
     <group {...rest}>
-      <mesh geometry={slabs.get(key)} castShadow receiveShadow>
+      <mesh geometry={slabs.get(key)} castShadow={cast} receiveShadow={cast}>
         <Plastic color={color} rough={rough} />
       </mesh>
       {children}
@@ -589,15 +601,19 @@ export const Slab: React.FC<
 
 /** The Koveno mark as a chunky block. Same proportions as the logo file. */
 export const KBlock: React.FC<
-  { size?: number; color?: string; stroke?: string; accent?: string } & Omit<
-    React.ComponentProps<"group">,
-    "children"
-  >
+  {
+    size?: number;
+    color?: string;
+    stroke?: string;
+    accent?: string;
+    cast?: boolean;
+  } & Omit<React.ComponentProps<"group">, "children">
 > = ({
   size = 3.4,
   color = c.green,
   stroke = "#ffffff",
   accent = c.mint,
+  cast = true,
   ...rest
 }) => {
   const u = size / 36;
@@ -616,7 +632,7 @@ export const KBlock: React.FC<
         position={[((x1 + x2) / 2 - 20) * u, (20 - (y1 + y2) / 2) * u, d / 2]}
         rotation={[0, 0, Math.atan2(-(y2 - y1), x2 - x1) - Math.PI / 2]}
         scale={[1, 1, 0.62]}
-        castShadow
+        castShadow={cast}
       >
         <capsuleGeometry args={[2.3 * u, len, 12, 24]} />
         <Plastic color={tint} rough={0.35} />
@@ -632,6 +648,7 @@ export const KBlock: React.FC<
       bevel={size * 0.035}
       color={color}
       rough={0.32}
+      cast={cast}
       {...rest}
     >
       {bar(12.8, 12.8, 12.8, 27.2, stroke)}

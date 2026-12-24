@@ -11,6 +11,7 @@ import {
   knock,
   Label,
   ramp,
+  roundedBox,
   Set3D,
   Sign,
   Slab,
@@ -64,7 +65,7 @@ export const Forecast: React.FC<{ t: number }> = ({ t }) => {
         to={5}
         rows={tall ? [3, 2] : [5]}
         size={tall ? 158 : 150}
-        out={10.5}
+        out={10.4}
       />
       <Headline
         t={t}
@@ -98,7 +99,7 @@ export const Forecast: React.FC<{ t: number }> = ({ t }) => {
           />
           {t > CSV && t < CSV + 0.7 ? (
             <mesh
-              position={[0, 0.64, 0]}
+              position={[0, 0.69, 0]}
               rotation-x={-Math.PI / 2}
               renderOrder={3}
             >
@@ -138,8 +139,28 @@ export const Forecast: React.FC<{ t: number }> = ({ t }) => {
             row.map((n, h) => {
               const start = GROW + (h * 7 + d) * 0.0165;
               const k = ramp(t, start, 0.34, 0, 1, pop);
+              const [sx, sz] = at(d, h);
               if (k <= 0) {
-                return null;
+                // An empty socket waiting for its bar.
+                const open = ramp(
+                  t,
+                  s + 0.1 + (h * 7 + d) * 0.006,
+                  0.25,
+                  0.001,
+                  1,
+                  pop,
+                );
+                return (
+                  <mesh
+                    key={`${d}-${h}`}
+                    geometry={roundedBox(cw * 0.92, 0.1, cd * 0.92, 0.05)}
+                    position={[sx, 0.595, sz]}
+                    scale={open}
+                    receiveShadow
+                  >
+                    <meshStandardMaterial color="#d3ece0" roughness={0.7} />
+                  </mesh>
+                );
               }
               const peak = d === WED && h === NOON;
               const height = 0.35 + (n / MAX) ** 1.5 * top;
@@ -198,7 +219,7 @@ export const Forecast: React.FC<{ t: number }> = ({ t }) => {
               (tall ? 4.9 : 4.2) +
                 lift * 0.9 -
                 fall * (tall ? 2.35 : 1.65) -
-                sink * 5.2 +
+                sink * 2 +
                 0.1 * Math.sin(t * 5),
               0,
             ]}
@@ -207,13 +228,17 @@ export const Forecast: React.FC<{ t: number }> = ({ t }) => {
               (1 - cIn) * 2.4 + 0.25 * Math.sin(t * 2.4) * (1 - fall),
               0,
             ]}
-            scale={cIn * (tall ? 1.15 : 1)}
+            scale={[
+              cIn * (tall ? 1.15 : 1),
+              Math.max(0.001, cIn * (tall ? 1.15 : 1) * (1 - sink)),
+              cIn * (tall ? 1.15 : 1),
+            ]}
           >
             <Slab w={3.3} h={4} d={0.42} r={0.34} color={c.white}>
               <Slab
-                w={3.3}
-                h={1.5}
-                d={0.48}
+                w={3.38}
+                h={1.56}
+                d={0.5}
                 r={0.34}
                 color={c.green}
                 position={[0, 1.25, 0]}
@@ -225,7 +250,7 @@ export const Forecast: React.FC<{ t: number }> = ({ t }) => {
                 size={1.12}
                 weight={900}
                 color={c.white}
-                position={[0, 1.24, 0.247]}
+                position={[0, 1.24, 0.257]}
               />
               <Label
                 text="tickets_export"

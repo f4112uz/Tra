@@ -136,10 +136,10 @@ export const Queue: React.FC<{ t: number }> = ({ t }) => {
   ];
   const panic = 1 + 0.55 * ramp(t, 1.66, 0.2);
   // The last message flies at the lens, and its white becomes the spreadsheet.
-  const near = ramp(t, 3.16, 0.32, 0, 1, (n) => n * n * n);
+  const near = ramp(t, 3.04, 0.38, 0, 1, (n) => n * n);
   const pitch = Math.atan2(eye[1] - lens.look[1], eye[2]);
   const far = tall ? 13 : 10;
-  const dist = far + (0.75 - far) * near;
+  const dist = far + (0.95 - far) * near;
   return (
     <AbsoluteFill style={{ background: lit(set.queue) }}>
       <Headline
@@ -186,12 +186,12 @@ export const Queue: React.FC<{ t: number }> = ({ t }) => {
             />
           );
         })}
-        {t > 3.16 ? (
+        {t > 3.04 ? (
           <Bubble
             text=""
             position={[
               eye[0] * near,
-              eye[1] - Math.sin(pitch) * dist + (1 - near) * 3.4,
+              eye[1] - Math.sin(pitch) * dist + (1 - near) * 2.6,
               eye[2] - Math.cos(pitch) * dist,
             ]}
             rotation={[-pitch, 0, (1 - near) * 0.9]}
@@ -199,7 +199,7 @@ export const Queue: React.FC<{ t: number }> = ({ t }) => {
         ) : null}
       </Set3D>
       <AbsoluteFill
-        style={{ background: "#fbfbfa", opacity: ramp(t, 3.4, 0.07) }}
+        style={{ background: "#fbfbfa", opacity: ramp(t, 3.41, 0.06) }}
       />
     </AbsoluteFill>
   );

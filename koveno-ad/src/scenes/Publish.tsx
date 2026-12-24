@@ -81,12 +81,12 @@ export const Publish: React.FC<{ t: number }> = ({ t }) => {
     t < HIT
       ? [
           start[0] * (1 - leap),
-          1.62 * cap * leap + 4 * leap * (1 - leap) * 2.9,
+          1.62 * cap * leap + 4 * leap * (1 - leap) * (tall ? 2.6 : 1.7),
           start[2] * (1 - leap),
         ]
       : [
           rest[0] * off,
-          capTop * (1 - off) + 4 * off * (1 - off) * 2,
+          capTop * (1 - off) + 4 * off * (1 - off) * 1.3,
           rest[2] * off,
         ];
   const sink = ramp(t, HIT + 0.3, 0.3, 0, 1, (n) => n * n);
@@ -98,7 +98,7 @@ export const Publish: React.FC<{ t: number }> = ({ t }) => {
         to={2}
         rows={tall ? [1, 1] : [2]}
         size={tall ? 230 : 210}
-        out={21.86}
+        out={21.74}
         big={["publish"]}
       />
       <Headline

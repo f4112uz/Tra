@@ -55,8 +55,8 @@ export const Roster: React.FC<{ t: number }> = ({ t }) => {
     ? [wx * zoom * 0.3, 4.6, 0]
     : [wx * zoom * 0.08, 3.2, 0];
   const eye: V3 = tall
-    ? [drift * 2.6, 7.6 + jolt, 28 - zoom * 1]
-    : [drift * 2.6 + wx * zoom * 0.08, 5.2 + jolt, 22.8 - zoom * 1.5];
+    ? [drift * 2, 7.6 + jolt, 28 - zoom * 1]
+    : [drift * 2 + wx * zoom * 0.08, 5.2 + jolt, 23.4 - zoom * 1];
 
   const press = ramp(t, GO - 0.1, 0.1, 0, 1, inOut) - ramp(t, GO + 0.03, 0.2);
   const btnIn = ramp(t, s - 0.2, 0.3, 0.001, 1, pop);
@@ -307,7 +307,7 @@ export const Roster: React.FC<{ t: number }> = ({ t }) => {
         {[-1, 1].map((side, i) => {
           // Beside the wall in the wide frame, up on top of it in the tall one.
           const l = landing(t, GO + 1.12 + i * 0.1, 8, 0.32);
-          const px = side * (x(days.length - 1) + (tall ? 0 : 1.68));
+          const px = side * (x(days.length - 1) + (tall ? 0 : 1.6));
           const wave = hop(t, DONE + 0.16, 0.34) * 0.55;
           const glance = ramp(t, GAP + 0.08, 0.2, 0, 1, inOut);
           return l.seen ? (

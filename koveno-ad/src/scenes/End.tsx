@@ -160,6 +160,7 @@ export const End: React.FC<{ t: number }> = ({ t }) => {
             color={c.white}
             stroke={c.green}
             accent="#5fd08a"
+            cast={false}
           />
         </group>
         {Array.from({ length: 10 }, (_, i) => {
