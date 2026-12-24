@@ -1,371 +1,308 @@
 import React from "react";
-import { AbsoluteFill, random } from "remotion";
-import { c, mono, sans, snap, T, useTall } from "../theme";
-import { Headline, ramp, Stage, useClock } from "../ui";
+import { AbsoluteFill } from "remotion";
+import { Quaternion, Euler } from "three";
+import tallRun from "../baked/queue-tall.json";
+import wideRun from "../baked/queue-wide.json";
+import { c, inOut, outExpo, pop, lit, set, T, useTall } from "../theme";
+import { Headline } from "../type";
+import {
+  Agent,
+  Block,
+  blink,
+  Bubble,
+  hop,
+  knock,
+  Label,
+  landing,
+  ramp,
+  Set3D,
+  Slab,
+  type V3,
+} from "../toys/kit";
 
-const Digit: React.FC<{
-  value: string;
-  prev: string;
-  k: number;
-  size: number;
-}> = ({ value, prev, k, size }) => (
-  <span
-    style={{
-      display: "inline-block",
-      position: "relative",
-      width: size * 0.6,
-      height: size,
-      overflow: "hidden",
-    }}
-  >
-    {value !== prev && k < 1 ? (
-      <span
-        style={{
-          position: "absolute",
-          inset: 0,
-          translate: `0px ${-size * k}px`,
-        }}
-      >
-        {prev}
-      </span>
-    ) : null}
-    <span
-      style={{
-        position: "absolute",
-        inset: 0,
-        translate: `0px ${value === prev ? 0 : size * (1 - k)}px`,
-      }}
-    >
-      {value}
-    </span>
-  </span>
-);
+const SAYS = [
+  "Hello??",
+  "Where's my order?",
+  "Anyone there?",
+  "It's broken",
+  "Refund please",
+  "Still waiting...",
+  "Help!",
+  "I got charged twice",
+  "Any update?",
+  "Can't log in",
+  "??",
+  "Is this live?",
+  "Wrong size",
+  "Hi, anyone?",
+];
+export const CREW = [
+  c.green,
+  c.sky,
+  c.coral,
+  c.grape,
+  c.green,
+  c.coral,
+  c.grape,
+  c.green,
+  c.sky,
+  c.coral,
+];
 
-const TIMES = ["11:59", "12:00", "12:01", "12:02", "12:03", "12:04"];
+/** The same camera opens and closes the story. */
+const useLens = (tall: boolean) =>
+  tall
+    ? { eye: [0, 13.4, 25.6] as V3, look: [0, 3.5, 0] as V3, fov: 34 }
+    : { eye: [0, 5.9, 20] as V3, look: [0, 2.75, 0] as V3, fov: 26 };
 
 const Clock: React.FC<{
-  step: number;
-  k: number;
-  size: number;
-  color: string;
-}> = ({ step, k, size, color }) => {
-  const now = TIMES[Math.min(step, 5)];
-  const prev = TIMES[Math.max(0, Math.min(step, 5) - 1)];
+  time: string;
+  colon: number;
+  shake?: number;
+  hopY?: number;
+}> = ({ time, colon, shake = 0, hopY = 0 }) => {
+  const [hh, mm] = time.split(":");
   return (
-    <div
-      style={{
-        display: "flex",
-        fontFamily: mono,
-        fontWeight: 500,
-        fontSize: size,
-        lineHeight: 1,
-        color,
-        letterSpacing: 0,
-      }}
-    >
-      {now.split("").map((ch, i) =>
-        ch === ":" ? (
-          <span
-            key={i}
-            style={{
-              width: size * 0.6,
-              margin: `0 ${-size * 0.09}px`,
-              textAlign: "center",
-              translate: `0px ${-size * 0.05}px`,
-            }}
-          >
-            :
-          </span>
-        ) : (
-          <Digit
-            key={i}
-            value={ch}
-            prev={step === 0 ? ch : prev[i]}
-            k={step > 5 ? 1 : k}
-            size={size}
-          />
-        ),
-      )}
-    </div>
-  );
-};
-
-const Waiting: React.FC<{ n: number; hot: boolean; scale: number }> = ({
-  n,
-  hot,
-  scale,
-}) => (
-  <div
-    style={{
-      display: "inline-flex",
-      alignItems: "center",
-      gap: 14 * scale,
-      height: 60 * scale,
-      padding: `0 ${24 * scale}px`,
-      borderRadius: 14 * scale,
-      fontFamily: sans,
-      fontWeight: 600,
-      fontSize: 30 * scale,
-      color: hot ? "#fff" : "#6ee7b7",
-      background: hot ? c.rose : "rgba(16,185,129,0.14)",
-      boxShadow: hot
-        ? "0 0 60px rgba(244,63,94,0.45)"
-        : "inset 0 0 0 1.5px rgba(16,185,129,0.45)",
-      fontVariantNumeric: "tabular-nums",
-    }}
-  >
-    {n} waiting
-  </div>
-);
-
-const MESSAGES = [
-  "Hi, my order is stuck",
-  "I can't log in",
-  "Any update on my refund?",
-  "Is anyone there?",
-  "Payment failed twice",
-  "Hello??",
-  "It's been 20 minutes",
-  "Need this fixed today",
-  "The app keeps crashing",
-  "Can I talk to a person?",
-  "Wrong item delivered",
-  "Still waiting...",
-];
-
-/** Card centres as fractions of the frame: edges first, then over the middle. */
-const WIDE: [number, number][] = [
-  [0.13, 0.16],
-  [0.87, 0.24],
-  [0.12, 0.82],
-  [0.86, 0.86],
-  [0.16, 0.5],
-  [0.89, 0.55],
-  [0.36, 0.08],
-  [0.66, 0.1],
-  [0.38, 0.93],
-  [0.63, 0.92],
-  [0.1, 0.33],
-  [0.9, 0.4],
-  [0.11, 0.66],
-  [0.88, 0.7],
-  [0.24, 0.24],
-  [0.77, 0.14],
-  [0.26, 0.74],
-  [0.75, 0.77],
-  [0.5, 0.2],
-  [0.5, 0.82],
-  [0.31, 0.42],
-  [0.7, 0.36],
-  [0.36, 0.62],
-  [0.62, 0.58],
-];
-const TALL: [number, number][] = [
-  [0.27, 0.07],
-  [0.74, 0.12],
-  [0.28, 0.93],
-  [0.73, 0.88],
-  [0.24, 0.17],
-  [0.77, 0.21],
-  [0.7, 0.04],
-  [0.26, 0.83],
-  [0.75, 0.79],
-  [0.7, 0.96],
-  [0.3, 0.24],
-  [0.27, 0.75],
-  [0.72, 0.28],
-  [0.74, 0.71],
-  [0.25, 0.3],
-  [0.3, 0.68],
-  [0.76, 0.34],
-  [0.72, 0.64],
-  [0.32, 0.37],
-  [0.3, 0.6],
-  [0.68, 0.42],
-  [0.66, 0.56],
-  [0.36, 0.45],
-  [0.5, 0.5],
-];
-
-const Ticket: React.FC<{
-  text: string;
-  note: string;
-  ok?: boolean;
-  scale: number;
-  width?: number;
-}> = ({ text, note, ok, scale, width = 390 }) => (
-  <div
-    style={{
-      width: width * scale,
-      padding: `${18 * scale}px ${22 * scale}px`,
-      borderRadius: 18 * scale,
-      background: "#1f2228",
-      border: `1.5px solid ${ok ? "rgba(16,185,129,0.4)" : "rgba(255,255,255,0.22)"}`,
-      boxShadow: "0 22px 50px -12px rgba(0,0,0,0.85)",
-      fontFamily: sans,
-    }}
-  >
-    <div
-      style={{
-        fontSize: 26 * scale,
-        fontWeight: 600,
-        letterSpacing: "-0.015em",
-        color: c.text,
-        whiteSpace: "nowrap",
-      }}
-    >
-      {text}
-    </div>
-    <div
-      style={{
-        marginTop: 5 * scale,
-        fontSize: 20 * scale,
-        fontWeight: 500,
-        color: ok ? c.greenText : c.roseText,
-      }}
-    >
-      {note}
-    </div>
-  </div>
-);
-
-export const Queue: React.FC = () => {
-  const t = useClock(T.scenes.queue[0]);
-  const tall = useTall();
-  const spots = tall ? TALL : WIDE;
-  const step = Math.min(5, Math.floor(t / 0.5));
-  const landed = T.sfx.tickets.filter((x) => x <= t).length;
-  const shake = t > 2.4 ? (t - 2.4) * 5 : 0;
-  return (
-    <Stage
-      glow={0.1 + 0.2 * ramp(t, 0.4, 3, 0, 1, (n) => n)}
-      glowColor="244,63,94"
-      glowY="50%"
-    >
-      <AbsoluteFill
-        style={{
-          alignItems: "center",
-          justifyContent: "center",
-          scale: String(1 + 0.05 * ramp(t, 0, 3.5, 0, 1, (n) => n)),
-          translate: `${(random(`x${Math.floor(t * 30)}`) - 0.5) * shake}px ${(random(`y${Math.floor(t * 30)}`) - 0.5) * shake}px`,
-        }}
-      >
-        <Clock
-          step={step}
-          k={ramp(t, step * 0.5, 0.2)}
-          size={tall ? 300 : 290}
-          color={c.text}
+    <group position={[0, hopY, -1.4]} rotation={[0, 0, shake]}>
+      {[-1, 1].map((x) => (
+        <Block
+          key={x}
+          size={[0.8, 0.7, 0.9]}
+          r={0.2}
+          color={c.ink}
+          position={[x * 2.2, 0.35, 0]}
         />
-        <div style={{ marginTop: tall ? 26 : 14 }}>
-          <Waiting
-            n={6 + Math.round(landed * 1.7)}
-            hot
-            scale={tall ? 1.25 : 1.1}
-          />
-        </div>
-        <div style={{ marginTop: tall ? 48 : 40, width: tall ? 900 : 1000 }}>
-          <Headline
-            t={t}
-            lines={[
-              { vo: "1", to: 2 },
-              { vo: "1", from: 2 },
-            ]}
-            align="center"
-            size={tall ? 88 : 80}
-          />
-        </div>
-      </AbsoluteFill>
-      {T.sfx.tickets.map((at, i) => {
-        if (t < at) return null;
-        const k = ramp(t, at, 0.3, 0, 1, snap);
-        return (
-          <div
-            key={i}
-            style={{
-              position: "absolute",
-              left: `${spots[i][0] * 100}%`,
-              top: `${spots[i][1] * 100}%`,
-              translate: "-50% -50%",
-              scale: String(0.6 + 0.4 * k),
-              rotate: `${(random(`r${i}`) - 0.5) * 7}deg`,
-              opacity: ramp(t, at, 0.08),
-            }}
-          >
-            <Ticket
-              text={MESSAGES[i % 12]}
-              note={`Waiting ${4 + ((i * 7) % 17)} min`}
-              scale={tall ? 1.12 : 1.05}
-            />
-          </div>
-        );
-      })}
-    </Stage>
+      ))}
+      <Slab
+        w={6.9}
+        h={3}
+        d={1.15}
+        r={0.75}
+        bevel={0.14}
+        color={c.white}
+        position={[0, 2.05, 0]}
+      >
+        <Label
+          text={hh}
+          w={2.9}
+          h={2.4}
+          size={2.35}
+          weight={800}
+          position={[-1.5, 0.1, 0.585]}
+        />
+        <Label
+          text={mm}
+          w={2.9}
+          h={2.4}
+          size={2.35}
+          weight={800}
+          position={[1.5, 0.1, 0.585]}
+        />
+        <Label
+          text=":"
+          w={0.6}
+          h={2.4}
+          size={2.1}
+          weight={800}
+          position={[0, 0.2, 0.585]}
+          opacity={colon}
+        />
+      </Slab>
+      <Block
+        size={[1.5, 0.4, 0.7]}
+        r={0.16}
+        color={c.coral}
+        position={[0, 3.68, 0]}
+      />
+    </group>
   );
 };
 
-/** Same frame as the opening, minus the panic. */
-export const Calm: React.FC = () => {
-  const t = useClock(T.scenes.calm[0]);
+export const Queue: React.FC<{ t: number }> = ({ t }) => {
   const tall = useTall();
-  const cards = [
-    "I can't log in",
-    "Any update on my refund?",
-    "Payment failed twice",
+  const lens = useLens(tall);
+  const run = tall ? tallRun : wideRun;
+  const frame = Math.max(0, Math.round(t * T.fps));
+  const hits = T.sfx.tickets.filter((h) => h <= t);
+  const jolt = hits.reduce(
+    (a, h, i) => a + knock(t, h, i % 2 ? 0.05 : -0.05),
+    0,
+  );
+  const push = ramp(t, 0, 3.5, 0, 1, inOut);
+  const eye: V3 = [
+    jolt * 0.6,
+    lens.eye[1] + jolt - push * 0.7,
+    lens.eye[2] - push * 1.6,
   ];
+  const panic = 1 + 0.55 * ramp(t, 1.66, 0.2);
+  // The last message flies at the lens, and its white becomes the spreadsheet.
+  const near = ramp(t, 3.16, 0.32, 0, 1, (n) => n * n * n);
+  const pitch = Math.atan2(eye[1] - lens.look[1], eye[2]);
+  const far = tall ? 13 : 10;
+  const dist = far + (0.75 - far) * near;
   return (
-    <Stage glow={0.2} glowY="50%">
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
-        <Clock step={6} k={1} size={tall ? 300 : 290} color={c.text} />
-        <div style={{ marginTop: tall ? 26 : 14 }}>
-          <Waiting n={2} hot={false} scale={tall ? 1.25 : 1.1} />
-        </div>
-        <div style={{ marginTop: tall ? 48 : 40, width: tall ? 900 : 1200 }}>
-          <Headline
-            t={t}
-            lines={[
-              { vo: "8", to: 2 },
-              { vo: "8", from: 2 },
+    <AbsoluteFill style={{ background: lit(set.queue) }}>
+      <Headline
+        t={t}
+        vo="1"
+        rows={tall ? [2, 3, 3] : [5, 3]}
+        size={tall ? 152 : 158}
+        big={["blew"]}
+      />
+      <Set3D
+        eye={eye}
+        look={lens.look}
+        fov={lens.fov}
+        roll={jolt * 0.05}
+        reach={13}
+      >
+        <Clock time="12:00" colon={t % 1 < 0.5 ? 1 : 0.15} shake={jolt * 0.5} />
+        {run.map((o, i) => {
+          const f = frame - o.from;
+          if (f < 0) {
+            return null;
+          }
+          const at = Math.min(f, o.frames.length / 7 - 1) * 7;
+          const [x, y, z, qx, qy, qz, qw] = o.frames.slice(at, at + 7);
+          const rot = new Euler().setFromQuaternion(
+            new Quaternion(qx, qy, qz, qw),
+          );
+          return o.kind === "agent" ? (
+            <Agent
+              key={i}
+              position={[x, y, z]}
+              rotation={rot}
+              color={CREW[i]}
+              eyes={panic * blink(t, i)}
+            />
+          ) : (
+            <Bubble
+              key={i}
+              text={SAYS[(o.i * 5) % SAYS.length]}
+              color={o.i % 5 === 3 ? c.coral : c.white}
+              ink={o.i % 5 === 3 ? c.white : c.ink}
+              position={[x, y, z]}
+              rotation={rot}
+            />
+          );
+        })}
+        {t > 3.16 ? (
+          <Bubble
+            text=""
+            position={[
+              eye[0] * near,
+              eye[1] - Math.sin(pitch) * dist + (1 - near) * 3.4,
+              eye[2] - Math.cos(pitch) * dist,
             ]}
-            align="center"
-            size={tall ? 88 : 80}
+            rotation={[-pitch, 0, (1 - near) * 0.9]}
           />
-        </div>
-        <div
-          style={{
-            marginTop: tall ? 70 : 56,
-            display: "flex",
-            flexDirection: tall ? "column" : "row",
-            gap: 26,
-          }}
-        >
-          {cards.map((m, i) => {
-            const at = T.sfx.answered[i];
-            return (
-              <div
-                key={m}
-                style={{
-                  opacity: ramp(t, at, 0.15),
-                  translate: `0px ${ramp(t, at, 0.4, 40, 0)}px`,
-                }}
-              >
-                <Ticket
-                  ok
-                  text={m}
-                  note={
-                    [
-                      "Answered in 1 min",
-                      "Answered in 2 min",
-                      "Answered in 1 min",
-                    ][i]
-                  }
-                  scale={tall ? 1.2 : 1.05}
-                  width={tall ? 560 : 390}
-                />
-              </div>
-            );
-          })}
-        </div>
-      </AbsoluteFill>
-    </Stage>
+        ) : null}
+      </Set3D>
+      <AbsoluteFill
+        style={{ background: "#fbfbfa", opacity: ramp(t, 3.4, 0.07) }}
+      />
+    </AbsoluteFill>
+  );
+};
+
+const ASKS = ["Where's my order?", "Can't log in", "Any update?"];
+
+export const Calm: React.FC<{ t: number }> = ({ t }) => {
+  const [s, e] = T.scenes.calm;
+  const tall = useTall();
+  const lens = useLens(tall);
+  const k = ramp(t, s - 0.3, e - s + 0.3, 0, 1, (n) => n);
+  const spots: V3[] = tall
+    ? [
+        [-2.05, 0.55, 5],
+        [0, 0.55, 7.2],
+        [2.05, 0.55, 5],
+      ]
+    : [
+        [-4.2, 0.6, 4.2],
+        [0, 0.6, 4.6],
+        [4.2, 0.6, 4.2],
+      ];
+  return (
+    <AbsoluteFill style={{ background: lit(set.calm) }}>
+      <Headline
+        t={t}
+        vo="8"
+        rows={[2, 2]}
+        size={tall ? 178 : 158}
+        accent={{ surprises: c.greenDeep }}
+      />
+      <Set3D
+        eye={[
+          Math.sin(k * 1.4 - 0.7) * 1.6,
+          lens.eye[1] - 0.5,
+          lens.eye[2] - 1 + k * 0.8,
+        ]}
+        look={lens.look}
+        fov={lens.fov}
+        reach={13}
+      >
+        <Clock time="12:04" colon={t % 1 < 0.5 ? 1 : 0.15} />
+        {/* Thirteen this time: the ten from the opening plus the three added. */}
+        {Array.from({ length: 13 }, (_, i) => {
+          const back = i < 7;
+          const x = back
+            ? (i - 3) * (tall ? 1.26 : 1.6)
+            : (i - 9.5) * (tall ? 1.3 : 1.6);
+          const cheer = T.sfx.answered.reduce(
+            (a, h, j) =>
+              a +
+              hop(t, h + Math.abs(x - spots[j][0]) * 0.03, 0.3) *
+                (Math.abs(x - spots[j][0]) < 2 ? 0.5 : 0),
+            0,
+          );
+          return (
+            <Agent
+              key={i}
+              position={[x, 0, back ? 0.6 : 2.3]}
+              lift={cheer}
+              rotation={[
+                0,
+                0.14 * Math.sin(t * 1.7 + i),
+                0.02 * Math.sin(t * 2.6 + i * 1.3),
+              ]}
+              color={[c.green, c.sky, c.coral, c.grape][i % 4]}
+              eyes={blink(t, i)}
+            />
+          );
+        })}
+        {spots.map((p, i) => {
+          const done = T.sfx.answered[i];
+          const l = landing(t, s + 0.16 + i * 0.13, 8, 0.36);
+          const flip = ramp(t, done - 0.14, 0.4, 0, 1, inOut);
+          const ok = flip > 0.5;
+          return l.seen ? (
+            <Bubble
+              key={i}
+              text={ok ? "Sorted ✓" : ASKS[i]}
+              color={ok ? c.green : c.white}
+              ink={ok ? c.white : c.ink}
+              position={[
+                p[0],
+                p[1] + 0.25 + l.y + hop(t, done - 0.14, 0.4) * 0.8,
+                p[2],
+              ]}
+              rotation={[
+                (ok ? flip - 1 : flip) * Math.PI - 0.12,
+                -p[0] * 0.03,
+                0,
+              ]}
+              scale={
+                (tall ? 1 : 0.98) *
+                (1 +
+                  0.12 *
+                    (ramp(t, done, 0.12, 0, 1, pop) -
+                      ramp(t, done + 0.1, 0.3, 0, 1, outExpo)))
+              }
+            />
+          ) : null;
+        })}
+      </Set3D>
+    </AbsoluteFill>
   );
 };

@@ -15,4 +15,6 @@ Config.setPixelFormat("yuv420p");
 Config.setColorSpace("bt709");
 Config.setAudioBitrate("256k");
 Config.setOverwriteOutput(true);
+// 3D needs a WebGL backend. On a machine without a GPU pass --gl=swangle.
+Config.setChromiumOpenGlRenderer("angle");
 Config.setDefaultPremountInSeconds(2);

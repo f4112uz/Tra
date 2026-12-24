@@ -32,57 +32,72 @@ const DAY_LOAD = [0.94, 0.9, 1, 0.88, 0.84, 0.55, 0.48];
 export const tickets = DAY_LOAD.map((d) => CURVE.map((v) => Math.round(v * d)));
 export const required = tickets.map((day) => day.map(needed));
 
-/** Seats on the first draft: covered everywhere except Wednesday midday. */
-const SPARE = [1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0];
-const SHORT: Record<string, number> = {
-  "2-3": 1,
-  "2-4": 3,
-  "2-5": 3,
-  "2-6": 1,
-};
-export const draft = required.map((day, d) =>
-  day.map((n, h) => n - (SHORT[`${d}-${h}`] ?? -SPARE[(h + d * 5) % 12])),
-);
-
-export type Shift = "Morning" | "Mid" | "Evening" | "Off";
-export const TEAM: { name: string; city: string; shifts: Shift[] }[] = [
-  {
-    name: "Ayu K.",
-    city: "Jakarta",
-    shifts: ["Morning", "Morning", "Off", "Morning", "Morning", "Off", "Off"],
-  },
-  {
-    name: "Tunde A.",
-    city: "Lagos",
-    shifts: ["Morning", "Mid", "Morning", "Mid", "Morning", "Off", "Off"],
-  },
-  {
-    name: "Riya P.",
-    city: "Bengaluru",
-    shifts: ["Mid", "Mid", "Off", "Off", "Off", "Mid", "Mid"],
-  },
-  {
-    name: "Sofia L.",
-    city: "São Paulo",
-    shifts: [
-      "Off",
-      "Off",
-      "Evening",
-      "Evening",
-      "Evening",
-      "Evening",
-      "Evening",
-    ],
-  },
-  {
-    name: "Liam W.",
-    city: "Brisbane",
-    shifts: ["Morning", "Mid", "Off", "Off", "Mid", "Morning", "Off"],
-  },
+/**
+ * The roster wall: who is on at noon each day, bottom block first. Wednesday is
+ * three short until FIXES drop in.
+ */
+export type Shift = "Morning" | "Mid" | "Evening";
+export const WALL: [string, Shift][][] = [
+  [
+    ["Ayu", "Morning"],
+    ["Tunde", "Morning"],
+    ["Riya", "Mid"],
+    ["Omar", "Mid"],
+    ["Sofia", "Evening"],
+  ],
+  [
+    ["Liam", "Morning"],
+    ["Ayu", "Morning"],
+    ["Dewi", "Mid"],
+    ["Riya", "Mid"],
+    ["Kofi", "Evening"],
+  ],
+  [
+    ["Dewi", "Mid"],
+    ["Sofia", "Evening"],
+  ],
+  [
+    ["Tunde", "Morning"],
+    ["Liam", "Morning"],
+    ["Omar", "Mid"],
+    ["Dewi", "Mid"],
+    ["Sofia", "Evening"],
+  ],
+  [
+    ["Ayu", "Morning"],
+    ["Kofi", "Morning"],
+    ["Riya", "Mid"],
+    ["Liam", "Mid"],
+    ["Sofia", "Evening"],
+  ],
+  [
+    ["Omar", "Morning"],
+    ["Kofi", "Morning"],
+    ["Dewi", "Mid"],
+    ["Tunde", "Mid"],
+    ["Mai", "Evening"],
+  ],
+  [
+    ["Mai", "Morning"],
+    ["Omar", "Morning"],
+    ["Kofi", "Mid"],
+    ["Liam", "Mid"],
+    ["Dewi", "Evening"],
+  ],
 ];
+export const FIXES = ["Ayu", "Riya", "Tunde"];
 
-/** Wednesday days off that become Mid shifts (10:00 to 18:00), one per click. */
-export const FIX_ROWS = [0, 2, 4];
+/** The same Wednesday shift, 07:00 to 15:00 UTC, on three phones. */
+const local = (offset: number) =>
+  [7, 15].map((h) => {
+    const m = Math.round((h + offset) * 60);
+    return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  });
+export const PHONES = [
+  { name: "Ayu", city: "Jakarta", hours: local(7) },
+  { name: "Riya", city: "Bengaluru", hours: local(5.5) },
+  { name: "Tunde", city: "Lagos", hours: local(1) },
+];
 
 if (required[WED][NOON] !== 13)
   throw new Error("The ad says 84 tickets need 13 agents");
