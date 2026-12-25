@@ -3,7 +3,6 @@ import {AbsoluteFill, staticFile, delayRender, continueRender} from 'remotion';
 import {OfficeV2, CubicleBack, DeskFrontV2, Finish} from '../v2/Office';
 import {Pill, Caption} from '../v2/Look';
 import {Defs3} from '../v3/Sabar';
-import {Desk3} from '../v3/Look';
 
 /* MAS SABAR v5: outline-free drawing cut into layers. Eyelids, pupils and mouth are drawn live.
    Coordinates are pixels of the 1024 x 1024 drawing. */
@@ -39,6 +38,22 @@ const Mouth = ({x, y, open, wide}) => {
     </g>
   );
 };
+/* Desk with the keyboard right under his hands: every fingertip lands on a key, the palm rests over the back rows. */
+const g = (v) => `rgb(${v},${v},${v - 2})`, KB = [[298, 1702], [690, 1662], [752, 1760], [360, 1806]];
+const at = (u, v) => [0, 1].map((i) => ((KB[0][i] * (1 - u) + KB[1][i] * u) * (1 - v) + (KB[3][i] * (1 - u) + KB[2][i] * u) * v).toFixed(1)).join(' ');
+const key = (u0, v0, u1, v1) => `M ${at(u0, v0)} L ${at(u1, v0)} L ${at(u1, v1)} L ${at(u0, v1)} Z`;
+const ROWS = [[14, 0], [14, 0.2], [13, 0.35], [12, 0.6]];
+const Desk5 = () => (
+  <g><path d="M -20 1604 L 1100 1566 V 1856 H -20 Z" fill={g(108)} /><path d="M 440 1586 L 1100 1566 V 1856 H 620 Z" fill={g(122)} opacity="0.7" /><path d="M -20 1604 L 1100 1566 V 1571 L -20 1609 Z" fill={g(160)} opacity="0.7" />
+    <path d="M 340 1600 L 930 1572 Q 960 1640 700 1668 Q 420 1690 340 1600 Z" fill="#000" opacity="0.28" filter="url(#s8)" />
+    <rect x="-20" y="1852" width="1120" height="90" fill={g(34)} /><rect x="-20" y="1848" width="1120" height="9" fill={g(150)} />
+    <path d="M 0 1716 C 60 1690 300 1688 420 1702 L 440 1740 L 0 1760 Z" fill="#000" opacity="0.18" />
+    <path d="M 292 1716 L 352 1828 L 770 1778 L 752 1752 Z" fill="#000" opacity="0.38" filter="url(#s4)" />
+    <path d={`M ${KB[0]} L ${KB[1]} L ${KB[2]} v 12 L ${KB[3][0]} ${KB[3][1] + 12} L ${KB[0][0]} ${KB[0][1] + 12} Z`} fill={g(13)} strokeLinejoin="round" stroke={g(13)} strokeWidth="4" /><path d={key(0, 0, 1, 1)} fill={g(31)} stroke={g(31)} strokeWidth="3" strokeLinejoin="round" /><path d={`M ${at(0, 1)} L ${at(1, 1)}`} stroke={g(58)} strokeWidth="2" />
+    {ROWS.map(([n, off], r) => { const w = 0.95 / (n + off), v = 0.07 + r * 0.178; return Array.from({length: n}, (_, c) => <path key={r + '-' + c} d={key(0.025 + (c + (c ? off : 0)) * w, v, 0.025 + (c + 1 + off) * w - 0.0125, v + 0.14)} fill={g(66)} />); })}
+    {[[0, 0.09], [0.1, 0.19], [0.2, 0.29], [0.3, 0.66], [0.67, 0.76], [0.77, 0.86], [0.87, 0.95]].map(([a, b]) => <path key={a} d={key(0.025 + a, 0.785, 0.025 + b, 0.925)} fill={g(66)} />)}
+  </g>
+);
 export const Scene5 = ({zoom = 1, fx = 540, fy = 960, breath = 0, look = -0.25, lookY = 0, close = 0, open = 0, wide = 1, tilt = 0, nod = 0, tap = [0, 0, 0, 0], arm = 0, brow = 0, pose = 'type', children}) => {
   const loaded = useAllLoaded(), calm = pose === 'pasrah' ? 0.3 : pose === 'minyak' ? 0.45 : 1, place = 'translate(158.3 800) scale(0.9656)', k = tap.indexOf(Math.max(...tap)), lv = Math.round(Math.max(...tap) * 7), rise = `translate(0 853) scale(1 ${1 + breath * 0.0022}) translate(0 -853)`;
   return (
@@ -46,10 +61,10 @@ export const Scene5 = ({zoom = 1, fx = 540, fy = 960, breath = 0, look = -0.25, 
       <g transform={`${place} ${rise}`}>{POSES.map((q) => <Img key={q} n={`${q}_body`} show={q === pose} />)}<g transform={`translate(0 ${nod * 1.33 * calm}) rotate(${tilt * calm} 535 440)`}><Img n="type_head" /><Img n="type_brow" x={290} y={230 - brow * 5} w={230} h={70} />
         <Eye id="e5a" x={344} y={308.4} a={-1.5} rx={27.6} ry={24} r={10.3} look={look} lookY={lookY} close={close} /><Eye id="e5b" x={456} y={308.6} a={1.2} rx={35.2} ry={26} r={11} look={look} lookY={lookY} close={close} />
         <Mouth x={390.5} y={425} open={open} wide={wide} /></g></g>
-      <Desk3 /><g transform={place}>{POSES.slice(1).map((q) => <Img key={q} n={`${q}_shadow`} show={q === pose} />)}</g><g transform={`${place} ${rise}`}>{POSES.slice(1).map((q) => <Img key={q} n={`${q}_front`} show={q === pose} />)}</g>
+      <Desk5 /><g transform={place}>{POSES.slice(1).map((q) => <Img key={q} n={`${q}_shadow`} show={q === pose} />)}</g><g transform={`${place} ${rise}`}>{POSES.slice(1).map((q) => <Img key={q} n={`${q}_front`} show={q === pose} />)}</g>
       <g transform={place}><Img n="type_shadow" x={290} y={770} w={570} h={254} /></g>
       <g transform={`${place} rotate(${arm} 787 853)`}>{TAPS.map((q) => <Img key={q} n={q} x={320} y={770} w={540} h={254} show={q === (lv ? `arm_${k}_${lv}` : 'arm_0_0')} />)}</g>
-      <DeskFrontV2 bottle={pose !== 'minyak'} papers={[884, 1700]} kopi={[790, 1800]} oil={[318, 1838]} /></g>{children}<Finish /></g></Loaded.Provider>
+      <DeskFrontV2 shade={false} bottle={pose !== 'minyak'} papers={[884, 1700]} kopi={[822, 1803]} oil={[282, 1842]} /></g>{children}<Finish /></g></Loaded.Provider>
   );
 };
 const Page = ({children, ...s}) => <AbsoluteFill><svg width="1080" height="1920" viewBox="0 0 1080 1920"><Scene5 {...s}>{children}</Scene5></svg></AbsoluteFill>;

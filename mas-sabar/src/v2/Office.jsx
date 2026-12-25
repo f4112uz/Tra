@@ -86,9 +86,9 @@ export const CubicleBack = ({note = null}) => (
     {note}
   </g>
 );
-export const DeskFrontV2 = ({bottle = true, papers = [806, 1688], kopi = [690, 1772], oil = [500, 1776]}) => (
+export const DeskFrontV2 = ({shade = true, bottle = true, papers = [806, 1688], kopi = [690, 1772], oil = [500, 1776]}) => (
   <g>
-    <path d="M 0 1716 C 60 1690 300 1688 420 1702 L 440 1740 L 0 1760 Z" fill="#000" opacity="0.18" />
+    {shade ? <path d="M 0 1716 C 60 1690 300 1688 420 1702 L 440 1740 L 0 1760 Z" fill="#000" opacity="0.18" /> : null}
     {/* monitor, seen from behind */}
     <path d="M -20 1188 L 330 1236 L 344 1250 L 402 1652 L 388 1662 L -20 1706 Z" fill={grey(30)} /><path d="M -20 1176 L 336 1224 L 344 1250 L -20 1202 Z" fill={grey(120)} /><path d="M 330 1240 L 344 1250 L 402 1652 L 388 1662 Z" fill={grey(86)} />
     {[0, 1, 2, 3].map((i) => <path key={i} d={`M ${40 + i * 20} 1420 l 5 62`} stroke={grey(16)} strokeWidth="6" strokeLinecap="round" />)}
