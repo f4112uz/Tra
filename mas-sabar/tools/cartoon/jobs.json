@@ -1,0 +1,32 @@
+[
+ {
+  "out": "art/cartoon/type.png",
+  "w": 768,
+  "h": 768,
+  "seed": 3,
+  "refs": [
+   "art/ref/ref_type.png"
+  ],
+  "prompt": "Redraw this man as a clean 2D cartoon character from an adult animated comedy series, in a lineless flat vector style. Absolutely no outlines and no black contour lines: every shape is separated only by tone. Same person, same pose, same hoodie, same headset, same lanyard, same tired deadpan expression. Smooth simple curved shapes, flat greyscale colours, soft two-tone cel shading, half-closed cartoon eyes with heavy eye bags, simplified nose, small moustache, neat well-drawn cartoon hand. No texture, no photorealism. Keep the plain flat green background."
+ },
+ {
+  "out": "art/cartoon/chin.png",
+  "w": 768,
+  "h": 768,
+  "seed": 3,
+  "refs": [
+   "art/ref/ref_chin.png"
+  ],
+  "prompt": "Redraw this man as a clean 2D cartoon character from an adult animated comedy series, in a lineless flat vector style. Absolutely no outlines and no black contour lines: every shape is separated only by tone. Same person, same pose, same hoodie, same headset, same lanyard, same tired deadpan expression, same thin contour. His cheek rests on his closed fist and his elbow is on the table. Smooth simple curved shapes, flat greyscale colours, soft two-tone cel shading, half-closed cartoon eyes with heavy eye bags, simplified nose, small moustache, neat well-drawn cartoon hand. No texture, no photorealism. Keep the plain flat green background."
+ },
+ {
+  "out": "art/cartoon/minyak.png",
+  "w": 768,
+  "h": 768,
+  "seed": 3,
+  "refs": [
+   "art/ref/ref_minyak.png"
+  ],
+  "prompt": "Redraw this man as a clean 2D cartoon character from an adult animated comedy series, in a lineless flat vector style. Absolutely no outlines and no black contour lines: every shape is separated only by tone. Same person, same pose, same hoodie, same headset, same lanyard, same tired deadpan expression, same thin contour. His eyes are closed and he holds a tiny orange medicine bottle just under his nose, sniffing it. Smooth simple curved shapes, flat greyscale colours except for the small orange bottle, soft two-tone cel shading, half-closed cartoon eyes with heavy eye bags, simplified nose, small moustache, neat well-drawn cartoon hand. No texture, no photorealism. Keep the plain flat green background."
+ }
+]

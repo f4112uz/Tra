@@ -3,8 +3,10 @@ import {registerRoot, Composition, Still, staticFile, continueRender, delayRende
 import {Ep01} from './Ep01';
 import {CharacterSheet, OfficePlate, SabarCutout} from './Sheet';
 import {KeyFrame, OfficeV2Plate, SheetV2} from './v2/Look';
-import {Look3, Type3, Chin3, Minyak3} from './v3/Look';
+import {Look3, Type3, Chin3, Minyak3, Ref3} from './v3/Look';
 import {MotionTest} from './v3/Motion';
+import {Look4, Chin4, Minyak4, Probe4} from './v4/Cartoon';
+import {Motion4} from './v4/Motion';
 import T from './ep01/timeline.json';
 
 const h = delayRender('fonts');
@@ -17,10 +19,20 @@ const Root = () => (<>
   <Still id="V2-Look" component={KeyFrame} width={1080} height={1920} />
   <Still id="V2-Office" component={OfficeV2Plate} width={1080} height={1920} />
   <Still id="V2-Sheet" component={SheetV2} width={3200} height={2760} />
+  <Still id="V3-Ref" component={Ref3} width={1024} height={1024} defaultProps={{m: 0}} />
+  <Still id="V3-Ref-Chin" component={Ref3} width={1024} height={1024} defaultProps={{m: 1, look: 0.34, lookY: -0.05, turn: 0.5}} />
+  <Still id="V3-Ref-Minyak" component={Ref3} width={1024} height={1024} defaultProps={{m: 1, to: 'minyak', blink: 1}} />
+  <Still id="V4-Look" component={Look4} width={1080} height={1920} />
+  <Still id="V4-Chin" component={Chin4} width={1080} height={1920} />
+  <Still id="V4-Minyak" component={Minyak4} width={1080} height={1920} />
+  <Still id="V4-P1" component={Probe4} width={1080} height={1920} defaultProps={{open: 0.7, look: 0.3, tilt: 1.5, tap: [0, 1, 0, 0]}} />
+  <Still id="V4-P3" component={Probe4} width={1080} height={1920} defaultProps={{pose: 'chin', close: 1, open: 0.8}} />
+  <Still id="V4-P2" component={Probe4} width={1080} height={1920} defaultProps={{pose: 'chin', look: 0.25}} />
   <Still id="V3-Look" component={Look3} width={1080} height={1920} />
   <Still id="V3-Type" component={Type3} width={1080} height={1920} />
   <Still id="V3-Chin" component={Chin3} width={1080} height={1920} />
   <Still id="V3-Minyak" component={Minyak3} width={1080} height={1920} />
+  <Composition id="V4-Motion" component={Motion4} width={1080} height={1920} fps={60} durationInFrames={960} />
   <Composition id="V3-Motion" component={MotionTest} width={1080} height={1920} fps={60} durationInFrames={960} />
   <Composition id="Ep01-KartuATM" component={Ep01} width={1080} height={1920} fps={T.fps} durationInFrames={T.frames} />
 </>);
