@@ -4,6 +4,7 @@ The three files in `o/` are the approved voices: `ref_sabar1`, `ref_bambang3`, `
 
 1. Put the script lines in `ep.py`: `(number, who, text)`.
 2. `python gen_ep.py 1` reads all lines. `python gen_ep.py 2 08,22` reads two lines again. About 30 s per line on 4 CPU cores, 7 GB RAM.
+   With an acting note, Mas Sabar only: `python gen_all.py 17,27 p="fast pace, passive-aggressive call center agent, exaggerated fake politeness, sarcastic"`. It still sounds like him, and the letter `p` names the reading.
 3. `python chk_ep.py 'ep/*_t1.wav'` writes down what a speech recogniser hears and the time of each word.
 4. `python pick.py` takes the best reading per line and saves it in `voice/ep02/`. `python pick.py 08=2` forces reading 2 for line 08.
 5. `python ../build_ep02_audio.py` builds the soundtrack and the timings used by the video.

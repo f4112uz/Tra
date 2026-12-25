@@ -1,6 +1,6 @@
 # Episode 2 script: "WiFi Mati"
 
-Status: script approved, both voices approved. The extra ending below was added on my recommendation, so check it in the video.
+Status: script and both voices approved, then changed on request: Mas Sabar talks faster and is sarcastic (new lines 15, 17, 19, 21, 23, 27 and the ending).
 Replaces "Pengajuan Suami". Cast: Mas Sabar, Pak Bambang (50s, polite, a bit tired, completely normal).
 
 Length: about 1 min 48 s with the extra ending and end card. Voices: VoxCPM2 (free, runs on our own machine, no ElevenLabs credits). Say in the post that the voices are AI-made.
@@ -25,32 +25,33 @@ Length: about 1 min 48 s with the extra ending and end card. Voices: VoxCPM2 (fr
 | 12 | Pak Bambang | Sebentar... Aduh. Gelap, Mas. Nggak kelihatan. | One moment... Ouch. It's dark. I can't see. | We hear him bump into something. **Sabar stops typing.** |
 | 13 | Sabar | Lampunya bisa dinyalakan dulu, Pak? | Could you turn on the light first, Sir? | |
 | 14 | Pak Bambang | Ya nggak bisa, Mas. Kan lagi mati lampu. | Well, I can't. The power's out. | **3 s of nothing.** One eyelid twitches. His eyes move to the camera. One slow blink. |
-| 15 | Sabar | Mati lampunya dari kapan, Pak? | Since when has the power been out, Sir? | Chin on hand. |
+| 15 | Sabar | Oh, mati lampu. Itu dari kapan, Pak? | Oh, the power's out. Since when, Sir? | Chin on hand. |
 | 16 | Pak Bambang | Dari habis magrib. | Since just after sunset. | **2 s.** |
-| 17 | Sabar | Modemnya pakai listrik, Pak. | The modem runs on electricity, Sir. | |
+| 17 | Sabar | Wah, kebetulan sekali, Pak. Modemnya juga pakai listrik. | What a coincidence, Sir. The modem runs on electricity too. | One eyebrow goes up on "kebetulan". |
 | 18 | Pak Bambang | Lho, bukannya WiFi itu nggak pakai kabel? | Wait, isn't WiFi wireless? | Cut close: he is already looking at us. The eyelid twitches. |
-| 19 | Sabar | WiFi-nya nggak pakai kabel, Pak. Modemnya pakai. | The WiFi is, Sir. The modem isn't. | |
+| 19 | Sabar | Betul, Pak. WiFi-nya nggak pakai kabel. Tapi modemnya belum bisa nyala pakai semangat. | Correct, Sir. WiFi is wireless. But the modem can't run on good spirits yet. | Cut wide on "tapi": the TETAP SEMANGAT! banner hangs behind him. He looks at us. |
 | 20 | Pak Bambang | Oh. Jadi nunggu listriknya nyala dulu? | Oh. So I wait for the power to come back? | |
-| 21 | Sabar | Betul, Pak. | That's right, Sir. | |
+| 21 | Sabar | Ide yang bagus sekali, Pak. | What an excellent idea, Sir. | |
 | 22 | Pak Bambang | Oalah. Ya sudah. Makasih ya, Mas. | Ah, I see. All right. Thank you. | |
-| 23 | Sabar | Sama-sama, Pak. Nanti ada survei singkat, mohon dinilai pelayanannya. | You're welcome, Sir. There's a short survey next, please rate the service. | A tiny bit of hope: his eyebrows rise 2 mm. |
+| 23 | Sabar | Sama-sama, Pak. Senang sekali bisa membantu. Nanti ada survei singkat, mohon dinilai, ya. | You're welcome, Sir. So happy to help. There's a short survey next, please rate me. | A tiny bit of hope: his eyebrows rise 2 mm. |
 | 24 | Pak Bambang | Satu itu paling bagus, kan? | One is the best, right? | |
 | 25 | Sabar | Lima, Pak. | Five, Sir. | |
 | 26 | Pak Bambang | Waduh. Sudah saya pencet. | Oh no. I already pressed it. | Beep. His monitor light changes. The eyelid twitches three times. **2 s.** |
-| 27 | Sabar | Baik, Pak. Terima kasih. | Understood, Sir. Thank you. | Click. He sniffs the minyak angin. *"Penilaian Anda hari ini: 1,0"* Stok sabar 12% → 11%. The phone rings. Cut to black. |
+| 27 | Sabar | Terima kasih, Pak. Sangat membantu. | Thank you, Sir. Very helpful. | One dead service smile, gone the moment he hangs up. Click. He sniffs the minyak angin. *"Penilaian Anda hari ini: 1,0"* Stok sabar 12% → 11%. The phone rings. Cut to black. |
 
 ## Extra ending (included in the video)
 
 Same street, next caller, before the cut to black:
 
 > **Ibu:** Mas, WiFi saya mati.
-> **Sabar:** Lagi mati lampu ya, Bu?
+> **Sabar:** Biar saya tebak, Bu. Lagi mati lampu?
 > **Ibu:** Kok tahu? *(He looks at us. The eyelid twitches. Cut to black.)*
 
 ## Delivery
 
 - Both sound like a normal weekday phone call. Nobody performs the joke.
-- Sabar: low, slow, polite, tired. No sarcasm, especially at line 17.
+- Sabar: low, tired, a quick pace, and sarcastic through politeness. Every word could go in a training manual, but we know what he means. In the setup (lines 1 to 13) he is still neutral; the sarcasm starts when he learns the power is out.
+- He never insults the customer, and the customer never notices.
 - Pak Bambang: friendly and reasonable. He is never stupid, he just hasn't connected the two things.
 - No music. Light hum, keyboard, phone noise.
 
@@ -58,4 +59,5 @@ Same street, next caller, before the cut to black:
 
 1. **The twitch.** When a customer says something unreasonable, one eyelid (his left) jumps two or three times, and nothing else on his face moves. He is holding himself back. Use it 3 or 4 times per episode, only after a line that earns it, a little worse each time.
 2. **The look.** His eyes slide to the camera and stay there. No nod, no smile, no raised eyebrow. He is telling the audience "you heard that too, right?" Then one slow blink, and he goes back to being polite.
-3. **The order.** Customer's line, silence, twitch, look, blink, polite answer. His voice never shows any of it.
+3. **The order.** Customer's line, silence, twitch, look, blink, polite answer. The words stay polite. The sarcasm is in how polite they are.
+4. **The dead smile.** Once per episode, only the mouth, gone the moment the call ends.

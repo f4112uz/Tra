@@ -15,15 +15,16 @@ def loud(x):                                                                    
 def phone(x):                                                                   # caller = telephone band, evened out like a phone line does, soft clip, same loudness in every line
     x = norm(bp(x, 300, 3700), .15); e = np.sqrt(np.maximum(lp(x**2, 9, 1), 1e-9)); x = x*np.minimum(1.6, (np.maximum(e, .04)/.15)**-.45); x = np.tanh(x*1.4); return x*(.125/loud(x))
 
-# a touch faster through the setup and the survey speech (pitch is kept); punchlines stay as recorded
-SPEED = {'01': 1.08, '03': 1.06, '05': 1.1, '07': 1.1, '11': 1.08, '23': 1.1}
+# Mas Sabar's pace: every line is brought up to this many letters per second (pitch is kept). Never slowed down, never more than 22% faster.
+PACE, FASTEST = 16.5, 1.22
+def speed(l): return min(FASTEST, max(1, PACE*(l['span'][1]-l['span'][0])/len(' '.join(w[0] for w in l['words'])))) if l['who'] == 'sabar' else 1
 HOLD = {'12': (1.40, .72)}   # extra silence inside a line (cut point in the recording, seconds): room for the thump before "Aduh"
 # pause before each line, in seconds. The long ones are the comedy.
-GAP = {'01': .55, '02': .35, '03': .45, '04': .3, '05': .45, '06': .35, '07': .5, '08': .85, '09': .5, '10': .35, '11': .6, '12': .6, '13': .7, '14': .4, '15': 3.0, '16': .45,
-       '17': 2.0, '18': .65, '19': 1.5, '20': .75, '21': .4, '22': .55, '23': .55, '24': .85, '25': .8, '26': .6, '27': 2.0, '28': 6.9, '29': 1.0, '30': .8}
+GAP = {'01': .55, '02': .35, '03': .3, '04': .3, '05': .3, '06': .35, '07': .3, '08': .85, '09': .35, '10': .35, '11': .4, '12': .6, '13': .5, '14': .4, '15': 3.0, '16': .45,
+       '17': 2.0, '18': .65, '19': 1.5, '20': .75, '21': .3, '22': .55, '23': .35, '24': .85, '25': .6, '26': .6, '27': 2.0, '28': 6.9, '29': .75, '30': .8}
 SRC = json.load(open(f'{ROOT}/voice/ep02/lines.json')); t = 0; lines = []; take = {}
 for l in SRC:
-    k = SPEED.get(l['id'], 1); a, b = [v/k for v in l['span']]; l['words'] = [(w, p/k, q/k) for w, p, q in l['words']]; a = max(0, a-.05); b += .10; x = load(f"{ROOT}/voice/ep02/{l['file']}", k)[int(a*SR):int(b*SR)]; f = int(.012*SR); x[:f] *= np.linspace(0, 1, f); x[-3*f:] *= np.linspace(1, 0, 3*f)
+    k = speed(l); a, b = [v/k for v in l['span']]; l['words'] = [(w, p/k, q/k) for w, p, q in l['words']]; a = max(0, a-.05); b += .10; x = load(f"{ROOT}/voice/ep02/{l['file']}", k)[int(a*SR):int(b*SR)]; f = int(.012*SR); x[:f] *= np.linspace(0, 1, f); x[-3*f:] *= np.linspace(1, 0, 3*f)
     if l['id'] in HOLD:
         c, d = HOLD[l['id']]; i = int((c-a)*SR); x = np.concatenate([x[:i], np.zeros(int(d*SR)), x[i:]]); l['words'] = [(w, p+d*(p > c), q+d*(p > c)) for w, p, q in l['words']]; b += d
     t += GAP[l['id']]; take[l['id']] = norm(x, .15) if l['who'] == 'sabar' else phone(x)

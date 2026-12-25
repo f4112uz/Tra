@@ -31,13 +31,15 @@ const Eye = ({id, x, y, rx, ry, a = 0, r, look, lookY, close, twitch = 0}) => {
     </g>
   );
 };
-const Mouth = ({x, y, open, wide}) => {
-  const o = Math.max(0, open), k = Math.min(1, o * 5), w = 30.5 * (1 - 0.42 * k * (1 - wide) - 0.12 * k), h = 29 * o, up = `M ${-w} 4.6 C ${-w * 0.5} -2.6 ${w * 0.35} -3.6 ${w} 5.6`;
-  const low = o < 0.02 ? `C ${w * 0.4} 1.6 ${-w * 0.45} 1.8 ${-w} 4.6 Z` : `C ${w * 0.86} ${3 + h * 1.12} ${-w * 0.8} ${3 + h * 1.18} ${-w} 4.6 Z`;
+/* smile 0-1: only the corners of the mouth go up. The eyes never join in. */
+const Mouth = ({x, y, open, wide, smile = 0}) => {
+  const o = Math.max(0, open), k = Math.min(1, o * 5), w = 30.5 * (1 - 0.42 * k * (1 - wide) - 0.12 * k + 0.16 * smile), h = 29 * o, c = 4.6 - 8 * smile, d = 9.5 * smile, up = `M ${-w} ${c} C ${-w * 0.5} ${-2.6 + d} ${w * 0.35} ${-3.6 + d} ${w} ${c + 1}`;
+  const low = o < 0.02 ? `C ${w * 0.4} ${1.6 + d} ${-w * 0.45} ${1.8 + d} ${-w} ${c} Z` : `C ${w * 0.86} ${3 + d + h * 1.12} ${-w * 0.8} ${3 + d + h * 1.18} ${-w} ${c} Z`;
   return (
     <g transform={`translate(${x} ${y})`}><path d={`M -13 ${14 + h * 0.62} Q 0 ${11.6 + h * 0.62} 13 ${15 + h * 0.62} Q 2 ${22.5 + h * 0.5} -13 ${14 + h * 0.62} Z`} fill={C.lip} opacity={1 - 0.5 * k} />
       {o < 0.02 ? <path d={up + low} fill={C.line} stroke={C.line} strokeWidth="1" strokeLinejoin="round" /> : <g><clipPath id="m5"><path d={up + low} /></clipPath><path d={up + low} fill="#242424" />
         <g clipPath="url(#m5)"><path d={`M ${-w} -6 H ${w} V ${3 + h * 0.14} Q 0 ${-3 + h * 0.42} ${-w} ${2 + h * 0.14} Z`} fill="#DADADA" /><ellipse cx="-2" cy={h + 4.5} rx={w * 0.62} ry={h * 0.36} fill="#707070" /></g></g>}
+      {smile > 0.02 ? <path d={`M ${-w - 9} ${c + 8} q -3 5 1 10 M ${w + 10} ${c + 8} q 3 5 -1 10`} fill="none" stroke={C.lip} strokeWidth="3" strokeLinecap="round" opacity={Math.min(1, smile * 1.2)} /> : null}
     </g>
   );
 };
@@ -61,14 +63,14 @@ const Desk5 = () => (
     {KEYS.map((k, i) => <path key={i} d={key(...k, 1)} fill={g(18)} />)}{KEYS.map((k, i) => <path key={i} d={key(...k, -2)} fill={g(70)} />)}
   </g>
 );
-export const Scene5 = ({zoom = 1, fx = 540, fy = 960, breath = 0, look = -0.25, lookY = 0, close = 0, open = 0, wide = 1, tilt = 0, nod = 0, tap = [0, 0, 0, 0], arm = 0, brow = 0, twitch = 0, pose = 'type', children}) => {
+export const Scene5 = ({zoom = 1, fx = 540, fy = 960, breath = 0, look = -0.25, lookY = 0, close = 0, open = 0, wide = 1, tilt = 0, nod = 0, tap = [0, 0, 0, 0], arm = 0, brow = 0, arch = 0, smile = 0, twitch = 0, pose = 'type', children}) => {
   const loaded = useAllLoaded(), calm = pose === 'pasrah' ? 0.3 : pose === 'minyak' ? 0.45 : 1, place = 'translate(158.3 800) scale(0.9656)', k = tap.indexOf(Math.max(...tap)), lv = Math.round(Math.max(...tap) * 7), rise = `translate(0 853) scale(1 ${1 + breath * 0.0022}) translate(0 -853)`;
   return (
     <Loaded.Provider value={loaded}><g><Defs3 /><g transform={`translate(540 960) scale(${zoom}) translate(${-fx} ${-fy})`}><OfficeV2 /><CubicleBack />
       <g transform={`${place} ${rise}`}>{POSES.map((q) => <Img key={q} n={`${q}_body`} show={q === pose} />)}<g transform={`translate(0 ${nod * 1.33 * calm}) rotate(${tilt * calm} 535 440)`}><Img n="type_head" /><clipPath id="b5l"><rect x="290" y="200" width="108" height="120" /></clipPath><clipPath id="b5r"><rect x="398" y="200" width="130" height="120" /></clipPath>
-        <g clipPath="url(#b5l)"><Img n="type_brow" x={290} y={230 - brow * 5} w={230} h={70} /></g><g clipPath="url(#b5r)"><Img n="type_brow" x={290} y={230 - brow * 5 + twitch * 4} w={230} h={70} /></g>
+        <g clipPath="url(#b5l)"><Img n="type_brow" x={290} y={230 - brow * 5} w={230} h={70} /></g><g clipPath="url(#b5r)"><Img n="type_brow" x={290} y={230 - brow * 5 - arch * 8 + twitch * 4} w={230} h={70} /></g>
         <Eye id="e5a" x={344} y={308.4} a={-1.5} rx={27.6} ry={24} r={10.3} look={look} lookY={lookY} close={close} /><Eye id="e5b" x={456} y={308.6} a={1.2} rx={35.2} ry={26} r={11} look={look} lookY={lookY} close={close} twitch={twitch} />
-        <Mouth x={390.5} y={425} open={open} wide={wide} /></g></g>
+        <Mouth x={390.5} y={425} open={open} wide={wide} smile={smile} /></g></g>
       <Desk5 /><g transform={place}>{POSES.slice(1).map((q) => <Img key={q} n={`${q}_shadow`} show={q === pose} />)}</g><g transform={`${place} ${rise}`}>{POSES.slice(1).map((q) => <Img key={q} n={`${q}_front`} show={q === pose} />)}</g>
       <g transform={place}><Img n="type_shadow" x={290} y={770} w={570} h={254} /></g>
       <g transform={`${place} rotate(${arm} 787 853)`}>{TAPS.map((q) => <Img key={q} n={q} x={320} y={770} w={540} h={254} show={q === (lv ? `arm_${k}_${lv}` : 'arm_0_0')} />)}</g>
