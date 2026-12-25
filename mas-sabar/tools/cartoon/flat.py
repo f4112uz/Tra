@@ -35,7 +35,7 @@ def typing():
     a=poly(A,im.shape,0.25); arm=im.copy()
     for x0,y0,x1,y1,c,lim in ((449,866,470,880,217,190),):  # lanyard and shadow pixels caught along the cut
         r=arm[y0*S:y1*S,x0*S:x1*S,:3]; r[r[:,:,0]<lim]=c
-    arm[:,:,3]*=a; save('type_head',head); save('type_brow',brow[230*S:300*S,290*S:520*S]); save('type_body',body)
+    arm[:,:,3]*=a; save('type_head',head); brow=brow[230*S:300*S,290*S:520*S].copy(); n_,l_,s_,_=cv2.connectedComponentsWithStats((np.clip(brow[:,:,3]*(1 if brow[:,:,3].max()>1.5 else 255),0,255)>8).astype(np.uint8)); brow[np.isin(l_,[i for i in range(1,n_) if s_[i][4]<=1000])]=0; save('type_brow',brow); save('type_body',body)
     x0,y0,x1,y1=320,770,860,1024
     sh=np.zeros_like(arm); al=cv2.GaussianBlur(np.roll(arm[:,:,3],(11*S,-7*S),(0,1)),(0,0),5*S); al[:812*S]=0; sh[:,:,3]=cv2.GaussianBlur(al,(0,0),S)*0.42; save('type_shadow',sh[y0*S:y1*S,(x0-30)*S:x1*S])
     arm=arm[y0*S:y1*S,x0*S:x1*S]

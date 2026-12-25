@@ -20,7 +20,7 @@ SPEED = {'01': 1.08, '03': 1.06, '05': 1.1, '07': 1.1, '11': 1.08, '23': 1.1}
 HOLD = {'12': (1.40, .72)}   # extra silence inside a line (cut point in the recording, seconds): room for the thump before "Aduh"
 # pause before each line, in seconds. The long ones are the comedy.
 GAP = {'01': .55, '02': .35, '03': .45, '04': .3, '05': .45, '06': .35, '07': .5, '08': .85, '09': .5, '10': .35, '11': .6, '12': .6, '13': .7, '14': .4, '15': 3.0, '16': .45,
-       '17': 2.0, '18': .65, '19': .9, '20': .75, '21': .4, '22': .55, '23': .55, '24': .85, '25': .8, '26': .6, '27': 2.0, '28': 6.9, '29': 1.0, '30': .8}
+       '17': 2.0, '18': .65, '19': 1.5, '20': .75, '21': .4, '22': .55, '23': .55, '24': .85, '25': .8, '26': .6, '27': 2.0, '28': 6.9, '29': 1.0, '30': .8}
 SRC = json.load(open(f'{ROOT}/voice/ep02/lines.json')); t = 0; lines = []; take = {}
 for l in SRC:
     k = SPEED.get(l['id'], 1); a, b = [v/k for v in l['span']]; l['words'] = [(w, p/k, q/k) for w, p, q in l['words']]; a = max(0, a-.05); b += .10; x = load(f"{ROOT}/voice/ep02/{l['file']}", k)[int(a*SR):int(b*SR)]; f = int(.012*SR); x[:f] *= np.linspace(0, 1, f); x[-3*f:] *= np.linspace(1, 0, 3*f)
