@@ -19,12 +19,12 @@ def t_(d): return np.arange(int(d*SR))/SR
 def norm(x, rms):
     a = x[np.abs(x) > .02]
     return x*(rms/np.sqrt((a**2).mean()))
-def phone(x):                                  # caller = telephone band + soft clip
-    y = bp(x, 380, 3300, 3); y = norm(y, .16); return np.tanh(y*1.7)/1.45
+def phone(x, lo=300, hi=3900, drive=1.4):      # caller = telephone band + soft clip
+    y = bp(x, lo, hi, 2); y = norm(y, .16); return np.tanh(y*drive)/(drive*.86)
 
 SPEED = {'sabar': 1.04, 'ibu': 1.08, 'bocah': 1.0}      # atempo keeps pitch
 VO = {'sabar': norm(load('sabar', 'atempo=1.04'), .15), 'ibu': phone(load('ibu', 'atempo=1.08')),
-      'bocah': phone(load('bocah', 'asetrate=44100*1.07,aresample=44100,atempo=1/1.07'))}
+      'bocah': phone(load('bocah', 'asetrate=44100*1.07,aresample=44100,atempo=1/1.07'), 220, 5200, 1.1)}
 
 W = lambda s: [(w.split('|')[0], float(w.split('|')[1]), float(w.split('|')[2])) for w in s.split()]
 # id, speaker, gap before, cut start, cut end, words|start|end (times from the TTS alignment)

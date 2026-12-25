@@ -75,3 +75,9 @@ Hidden callbacks for the comments: the boy wears a dinosaur hoodie, the real acc
 3. Put the line timings in `tools/build_audio.py` and run it. It places the lines, adds the effects and writes the lip-sync data.
 4. Copy `src/Ep01.jsx`, then change the pose, camera and expression tables. The character, office, battery and subtitles are reused as they are.
 5. `npm run render`
+
+## Before you post
+
+- **Voices were made on the ElevenLabs free plan.** That plan is non-commercial, and published content must credit "elevenlabs.io" in the title. Clips made outside a paid subscription cannot be used commercially later, so upgrade and regenerate the voices before any brand deal or monetisation. [ElevenLabs help page](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform)
+- **Remotion**, the video tool, is free for individuals and companies of up to 3 people. [Licence](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md)
+- Switch on Instagram's AI label, since the voices are synthetic.
