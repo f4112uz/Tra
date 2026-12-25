@@ -1,0 +1,16 @@
+import React from 'react';
+import {registerRoot, Composition, Still, staticFile, continueRender, delayRender} from 'remotion';
+import {Ep01} from './Ep01';
+import {CharacterSheet, OfficePlate, SabarCutout} from './Sheet';
+import T from './ep01/timeline.json';
+
+const h = delayRender('fonts');
+Promise.all([['Jakarta', 'PlusJakartaSans-800.ttf', '800'], ['Jakarta', 'PlusJakartaSans-600.ttf', '600'], ['Lilita', 'LilitaOne.ttf', '400'], ['VT', 'VT323.ttf', '400']]
+  .map(([f, u, w]) => new FontFace(f, `url(${staticFile('fonts/' + u)})`, {weight: w}).load().then((x) => document.fonts.add(x)))).then(() => continueRender(h));
+const Root = () => (<>
+  <Still id="CharacterSheet" component={CharacterSheet} width={3600} height={3260} />
+  <Still id="OfficePlate" component={OfficePlate} width={1080} height={1920} />
+  <Still id="SabarCutout" component={SabarCutout} width={1080} height={1340} />
+  <Composition id="Ep01-KartuATM" component={Ep01} width={1080} height={1920} fps={T.fps} durationInFrames={T.frames} />
+</>);
+registerRoot(Root);
