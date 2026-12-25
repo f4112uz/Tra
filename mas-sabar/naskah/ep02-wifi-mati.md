@@ -3,7 +3,7 @@
 Status: script approved, both voices approved. The extra ending below was added on my recommendation, so check it in the video.
 Replaces "Pengajuan Suami". Cast: Mas Sabar, Pak Bambang (50s, polite, a bit tired, completely normal).
 
-Length: about 1 min 45 s with the extra ending and end card. Voices: VoxCPM2 (free, runs on our own machine, no ElevenLabs credits). Say in the post that the voices are AI-made.
+Length: about 1 min 48 s with the extra ending and end card. Voices: VoxCPM2 (free, runs on our own machine, no ElevenLabs credits). Say in the post that the voices are AI-made.
 
 **Real basis:** a WordPerfect support tech once took a call from someone whose computer had died, and slowly found out the power was out in their building. The tech patiently explained that computers need electricity, just like the office lights ([Snopes](https://www.snopes.com/fact-check/word-imperfect/)). The famous rude ending of that story was only what the tech wished they had said. This version moves it to a WiFi call in Indonesia; the names and wording are invented.
 
