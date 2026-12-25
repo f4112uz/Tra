@@ -70,7 +70,7 @@ Hidden callbacks for the comments: the boy wears a dinosaur hoodie, the real acc
 
 ## Making the next episode
 
-1. Write 20 to 25 short lines. One wrong belief, one reveal, one last call that flips it.
+1. **One minute at most, end card included.** That is about 15 short lines and 90 words, with room for the silences. Start in the middle of the call. One wrong belief, one reveal, one last call that flips it.
 2. Generate each character in one take with the voices on the character sheet, and save the files in `voice/`.
 3. Put the line timings in `tools/build_audio.py` and run it. It places the lines, adds the effects and writes the lip-sync data.
 4. Copy `src/Ep01.jsx`, then change the pose, camera and expression tables. The character, office, battery and subtitles are reused as they are.
