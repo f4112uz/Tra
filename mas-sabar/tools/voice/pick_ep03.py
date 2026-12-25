@@ -1,6 +1,7 @@
 """Checks every Episode 3 reading (words, speed) and exports the chosen ones to voice/ep03/ + lines.json (script words with measured times).
 usage: pick_ep03.py check <files...>          prints what a speech recogniser hears
-       pick_ep03.py export <dir> 01=1 02=2 ... (take per line; 03, 09, 13 and 15 are cut straight from the approved voice samples)"""
+       pick_ep03.py export <dir> 01=1 02=2 ... num=a (take per line; 03, 09, 13 and 15 are cut straight from the approved voice samples,
+       only her four numbers are a slower reading: num_a.wav)"""
 import sys,os,re,json,glob,numpy as np,librosa,soundfile as sf
 from faster_whisper import WhisperModel
 from ep03 import E
@@ -15,6 +16,16 @@ def hear(y):
         else: H.append((w.word.strip(),w.start,w.end))
     return H
 def span(y,sr): s=librosa.effects.split(y,top_db=38); return s[0][0]/sr,s[-1][1]/sr
+def numbers(y,sr):                                               # start and end of each of the four spoken numbers, from the silences between them
+    s=[[a/sr,b/sr] for a,b in librosa.effects.split(y,top_db=26,frame_length=1024,hop_length=128)]; m=[s[0]]
+    for a,b in s[1:]: m[-1:]=[[m[-1][0],b]] if a-m[-1][1]<.11 else [m[-1],[a,b]]
+    while len(m)>4: i=min(range(len(m)-1),key=lambda i: m[i+1][0]-m[i][1]); m[i:i+2]=[[m[i][0],m[i+1][1]]]
+    if len(m)<4:                                                 # "dua, sembilan" said in one breath: "sembilan" starts at the hiss of its S
+        A,B=m[-1]; S=np.abs(librosa.stft(y,n_fft=1024,hop_length=256)); f=librosa.fft_frequencies(sr=sr,n_fft=1024); r=S[(f>4000)&(f<9000)].sum(0)/(S[f<9000].sum(0)+1e-6); t=np.arange(len(r))*256/sr; w=(t>A+.12)&(t<B-.25); q=float(t[w][r[w].argmax()])
+        i=int(q*sr/256)
+        while t[i]>A+.1 and r[i]>.5*r[w].max(): i-=1
+        m[-1:]=[[A,float(t[i])],[float(t[i]),B]]
+    assert len(m)==4,m; return m
 def align(x,H,a,z):                                              # script words matched to heard words in order, gaps filled by letter count
     W=x.split(); S=[None]*len(W); q=0
     for i,t in enumerate(W):
@@ -40,5 +51,11 @@ else:
     for k,w,x in E:
         if k in FROM: r,part=FROM[k]; y,sr=librosa.load(f'o/{r}.wav',sr=None); c=int(cut[r]*sr); y=y[c:] if part else y[:c]
         else: y,sr=librosa.load(f'{sys.argv[2]}/{k}_{w}_t{T[k]}.wav',sr=None)
-        a,z=span(y,sr); W,miss=align(x,hear(librosa.resample(y,orig_sr=sr,target_sr=16000)),a,z); f=f'{k}_{w}.wav'; sf.write(f'{D}/{f}',y,sr,subtype='PCM_16'); out.append(dict(id=k,who=w,file=f,span=[round(a,3),round(z,3)],words=W)); print(k,w,round(z-a,2),'s','NOT HEARD: '+' '.join(miss) if miss else 'all words heard')
+        if k=='03':                                              # her sentence as approved, then the slower numbers at the same loudness
+            H=hear(librosa.resample(y,orig_sr=sr,target_sr=16000)); q=next(h[2] for h in H if norm(h[0])=='hatihati'); u=y[:int((q+.12)*sr)]; f_=int(.03*sr); u[-f_:]*=np.linspace(1,0,f_); v,_=librosa.load(f'{sys.argv[2]}/num_{T["num"]}.wav',sr=sr); a,z=span(v,sr); v=v[max(0,int((a-.03)*sr)):int((z+.1)*sr)]; g=lambda x: np.sqrt((x[np.abs(x)>.05*np.abs(x).max()]**2).mean()); y=np.concatenate([u,np.zeros(int(.12*sr)),v*g(u)/g(v)]); n0=(len(u)+int(.12*sr))/sr
+        a,z=span(y,sr); W,miss=align(x,hear(librosa.resample(y,orig_sr=sr,target_sr=16000)),a,z)
+        if k in ('03','14'):
+            n0=n0 if k=='03' else 0; N=numbers(y[int(n0*sr):],sr); W[-4:]=[[t[0],round(n0+p,3),round(n0+q,3)] for t,(p,q) in zip(W[-4:],N)]; print('   numbers at',[t[1] for t in W[-4:]])
+            if k=='03': W[-5][2]=min(W[-5][2],n0); W[:-4]=align(' '.join(x.split()[:-4]),[h for h in H if h[2]<=q+.01],a,q)[0]; miss=[]
+        f=f'{k}_{w}.wav'; sf.write(f'{D}/{f}',y,sr,subtype='PCM_16'); out.append(dict(id=k,who=w,file=f,span=[round(a,3),round(z,3)],words=W)); print(k,w,round(z-a,2),'s','NOT HEARD: '+' '.join(miss) if miss else 'all words heard')
     json.dump(out,open(f'{D}/lines.json','w'),ensure_ascii=False,indent=0)

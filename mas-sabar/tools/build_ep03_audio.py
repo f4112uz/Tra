@@ -2,23 +2,30 @@
 Same method as Episode 2: voice/ep03/*.wav + lines.json in, public/audio/ep03.wav and src/ep03/timeline.json out."""
 from sound import *
 # pause before each line, in seconds. The long ones are the comedy.
-GAP = {'01': .75, '02': .3, '03': .3, '04': 2.5, '05': .3, '06': .5, '07': .8, '08': .45, '09': .35, '10': 2.8, '11': .45, '12': 1.1, '13': 2.7, '14': 1.6, '15': .35}
+GAP = {'01': .75, '02': .3, '03': .3, '04': 2.4, '05': .3, '06': .5, '07': .8, '08': .45, '09': .35, '10': 2.7, '11': .45, '12': 1.1, '13': 2.55, '14': 1.5, '15': .35}
 CALM = 17
-REST = {'03': .1, '14': .06}                                                    # a little extra air between the four numbers, so each one lands
+TIGHT = {'13': .24, '14': .2}                                                   # longest silence allowed inside these lines
+def tighten(x, words, most):
+    h = int(.01*SR); e = np.array([np.sqrt((x[i:i+h]**2).mean()) for i in range(0, len(x)-h, h)]); q = e < np.percentile(e, 95)*.045; cuts = []; i = 0
+    while i < len(q):
+        j = i
+        while j < len(q) and q[j]: j += 1
+        if (j-i)*.01 > most and i > 5 and j < len(q)-5: cuts.append((i*.01+most*.6, j*.01-most*.4))
+        i = max(j, i+1)
+    gone = lambda t: sum(max(0, min(t, b)-a) for a, b in cuts); f = int(.008*SR); y = []; p = 0
+    for a, b in cuts+[(len(x)/SR, None)]: c = x[int(p*SR):int(a*SR)].copy(); c[:f] *= np.linspace(0, 1, f) if p else 1; c[-f:] *= np.linspace(1, 0, f) if b else 1; y.append(c); p = b
+    return np.concatenate(y), [(w, a-gone(a), b-gone(b)) for w, a, b in words], sum(b-a for a, b in cuts)
 SRC = json.load(open(f'{ROOT}/voice/ep03/lines.json')); t = 0; lines = []; notes = []; take = {}
 for l in SRC:
     i, (a, b) = l['id'], l['span']; a = max(0, a-.05); x = load(f"{ROOT}/voice/ep03/{l['file']}")[int(a*SR):int((b+.10)*SR)]; W = [(w, p-a, q-a) for w, p, q in l['words']]; k = 1; cut = 0
     if l['who'] == 'sabar': x, W, k, cut = quicker(x, W, b-a)
     else:                                                                       # callers: a rushed reading is slowed a little, to CALM letters per second at most 12%
         k = max(.88, min(1, CALM/(len(' '.join(w for w, _, _ in W))/(b-a)))); x = x if k > .995 else np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', f'atempo={k:.4f}', '-f', 'f32le', '-'], input=x.astype(np.float32).tobytes(), capture_output=True, check=True).stdout, np.float32).astype(float); W = [(w, p/k, q/k) for w, p, q in W]
-    if i in REST:
-        for n in range(len(W)-3, len(W)):                                       # split at the quietest point between two numbers
-            lo, hi = int((W[n-1][2]-.06)*SR), int((W[n][1]+.06)*SR); h = int(.012*SR); c = lo+min(range(0, max(1, hi-lo-h), 64), key=lambda j: (x[lo+j:lo+j+h]**2).mean())+h//2; z = REST[i]; f = int(.006*SR); u, v = x[:c].copy(), x[c:].copy(); u[-f:] *= np.linspace(1, 0, f); v[:f] *= np.linspace(0, 1, f)
-            x = np.concatenate([u, np.zeros(int(z*SR)), v]); W = [(w, p+(z if m >= n else 0), q+(z if m >= n else 0)) for m, (w, p, q) in enumerate(W)]
+    if i in TIGHT: x, W, c = tighten(x, W, TIGHT[i]); cut += c
     d = len(x)/SR; f = int(.012*SR); x[:f] *= np.linspace(0, 1, f); x[-3*f:] *= np.linspace(1, 0, 3*f); t += GAP[i]; take[i] = norm(x, .15) if l['who'] == 'sabar' else phone(x)
     notes.append(f'x{k:.2f} -{cut:.2f}s'); lines.append(dict(id=i, who=l['who'], start=round(t, 3), end=round(t+d, 3), words=[dict(t=w, s=round(t+p, 3), e=round(t+q, 3)) for w, p, q in W])); t += d
 L = {l['id']: l for l in lines}; S = {i: l['start'] for i, l in L.items()}; E = {i: l['end'] for i, l in L.items()}; word = lambda i, k: next(w for w in L[i]['words'] if w['t'].lower().startswith(k))
-black = E['15']+1.25; total = black+3.1; N = int(total*SR)+1; dry, caller, fx = np.zeros(N), np.zeros(N), np.zeros(N)
+black = E['15']+1.2; total = black+2.9; N = int(total*SR)+1; dry, caller, fx = np.zeros(N), np.zeros(N), np.zeros(N)
 def put(buf, x, at, g=1.0): i = int(at*SR); j = min(N, i+len(x)); buf[i:j] += x[:j-i]*g
 for l in lines: put(dry if l['who'] == 'sabar' else caller, take[l['id']], l['start'], 1 if l['who'] == 'sabar' else .92)
 ev = {'sms': .22}

@@ -9,6 +9,8 @@ The three files in `o/` are the approved voices: `ref_sabar1`, `ref_bambang3`, `
 4. `python pick.py` takes the best reading per line and saves it in `voice/ep02/`. `python pick.py 08=2` forces reading 2 for line 08.
 5. `python ../build_ep02_audio.py` builds the soundtrack and the timings used by the video.
 
+Episode 3 uses its own three files, in the same order: `ep03.py` (script, reference voices, acting notes), `gen_ep03.py`, `pick_ep03.py`, then `../build_ep03_audio.py`. Bu Endang is `o/ref_endang.wav` and Rizky is `o/ref_rizky.wav`; the user picked them from six samples in `kandidat-ep03/`. `design_ep03.py` shows how to invent a new voice from a description.
+
 Needs: Python with `torch==2.8.0` (CPU) and `voxcpm==2.0.3` for step 2, `faster-whisper` and `librosa` for steps 3 and 4. Models go in `m/` (`openbmb/VoxCPM2`, `deepdml/faster-whisper-large-v3-turbo-ct2`). Run from this folder after `mkdir -p ep`.
 
 VoxCPM2's makers ask that AI-made audio is clearly labelled, so say it in the post.
