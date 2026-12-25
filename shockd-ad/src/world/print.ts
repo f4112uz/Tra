@@ -160,10 +160,10 @@ export const roll = (
       g.fillText(hot ? "Yang jadi hakmu" : "Yang ditawarkan", pad, h - 3.05);
       if (hot) {
         type(g, sans, 0.62, 600, -0.01);
-        g.fillText("5 bulan upah", pad, h - 3.4 * month);
-        g.fillText("pesangon", pad, h - 3.4 * month + 0.86);
-        g.fillText("2 bulan upah", pad, h - 6.2 * month);
-        g.fillText("penghargaan masa kerja", pad, h - 6.2 * month + 0.86);
+        g.fillText("5 bulan upah", pad, h - 3.45 * month);
+        g.fillText("pesangon", pad, h - 3.45 * month + 0.86);
+        g.fillText("2 bulan upah", pad, h - 6.45 * month);
+        g.fillText("penghargaan masa kerja", pad, h - 6.45 * month + 0.86);
         g.fillRect(0, h - 5 * month - 0.045, w, 0.09);
       }
     } else {

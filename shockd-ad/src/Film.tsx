@@ -126,12 +126,12 @@ const VIEWS: Record<"wide" | "tall", { from: View; keys: Key<View>[] }> = {
       {
         at: Q.pen,
         dur: Q.strike - Q.pen + 0.1,
-        to: { x: 57, z: -5.8, dist: 95, tilt: 21, turn: 3 },
+        to: { x: 57, z: -7.5, dist: 95, tilt: 21, turn: 3 },
       },
       {
         at: Q.strike + 0.4,
         dur: Q.phone - Q.strike - 0.4,
-        to: { x: 57.2, z: -5.6, dist: 92, tilt: 20, turn: 2 },
+        to: { x: 57.2, z: -7.4, dist: 92, tilt: 20, turn: 2 },
       },
       {
         at: Q.phone,
@@ -440,7 +440,7 @@ const Words: React.FC<{ t: number }> = ({ t }) => {
         t={t}
         quote
         size={tall ? 148 : 150}
-        out={T.vo.n1.at - 0.2}
+        out={T.vo.n1.at - 0.44}
         parts={[{ vo: "hr1", rows: [2, 1] }]}
       />
       <Caption
@@ -481,7 +481,7 @@ const Words: React.FC<{ t: number }> = ({ t }) => {
       <Caption
         t={t}
         size={big}
-        out={Q.salary - 0.45}
+        out={T.vo.n5.at - 0.46}
         parts={[{ vo: "n4", rows: [3, 2] }]}
       />
       <Caption
@@ -610,7 +610,7 @@ const RollNote: React.FC<{ t: number }> = ({ t }) => {
     >
       <b style={{ color: c.ink, fontWeight: 700 }}>Contoh.</b> Upah Rp10 juta
       sebulan, masa kerja 4 tahun, kantor tutup karena rugi 2 tahun
-      berturut-turut. UU&nbsp;27/2026, Pasal 232 dan 237.
+      berturut-turut. UU&nbsp;27/2026, Pasal&nbsp;232&nbsp;dan&nbsp;237.
     </div>
   );
 };
