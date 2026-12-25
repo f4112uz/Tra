@@ -50,9 +50,9 @@ const Eye = ({id, x, y, rx, ry, lid, look, lookY}) => {
 };
 const Lips = ({open = 0, wide = 1, smirk = 0}) => {
   const w = 30 * wide, o = Math.max(0, open), y0 = 137, x0 = -44;
-  if (o < 0.045) return <g transform={`translate(${x0} ${y0})`}><path d={`M ${-w} ${4 - smirk} Q -3 ${-3.5 + smirk * 8} ${w} ${5 - smirk * 12}`} fill="none" stroke={K.ink} strokeWidth="4.600" strokeLinecap="round" /><path d={spline([[-15, 17], [0, 13.5], [15, 17], [0, 22]])} fill={K.sh1} /></g>;
-  const h = 5 + 27 * o, d = spline([[-w, 3, 1], [-w * 0.45, -3], [0, -2.5], [w * 0.5, -2.5], [w, 4, 1], [w * 0.72, h * 0.72], [0, h], [-w * 0.72, h * 0.7]]);
-  return <g transform={`translate(${x0} ${y0})`}><Clip id="mth" d={d}><rect x="-50" y="-10" width="100" height="60" fill="#292826" /><path d={`M ${-w} -6 H ${w} V ${3 + h * 0.13} Q 0 ${1 + h * 0.2} ${-w} ${3 + h * 0.13} Z`} fill={K.eye} /><ellipse cx="0" cy={h + 3} rx={w * 0.58} ry={h * 0.36} fill="#6E6B66" /></Clip><path d={d} fill="none" stroke={K.ink} strokeWidth="2.600" strokeLinejoin="round" /><path d={spline([[-13, h + 11], [0, h + 8], [13, h + 11], [0, h + 15]])} fill={K.sh1} /></g>;
+  if (o < 0.02) return <g transform={`translate(${x0} ${y0})`}><path d={`M ${-w} ${4 - smirk} Q -3 ${-3.5 + smirk * 8} ${w} ${5 - smirk * 12}`} fill="none" stroke={K.ink} strokeWidth="4.600" strokeLinecap="round" /><path d={spline([[-15, 17], [0, 13.5], [15, 17], [0, 22]])} fill={K.sh1} /></g>;
+  const h = 0.5 + 33 * o, d = spline([[-w, 3, 1], [-w * 0.45, -3], [0, -2.5], [w * 0.5, -2.5], [w, 4, 1], [w * 0.72, h * 0.72], [0, h], [-w * 0.72, h * 0.7]]);
+  return <g transform={`translate(${x0} ${y0})`}><Clip id="mth" d={d}><rect x="-50" y="-10" width="100" height="60" fill="#292826" /><path d={`M ${-w} -6 H ${w} V ${1 + h * 0.12} Q 0 ${-2.5 + h * 0.36} ${-w} ${1 + h * 0.12} Z`} fill={K.eye} /><ellipse cx="0" cy={h + 3} rx={w * 0.58} ry={h * 0.36} fill="#6E6B66" /></Clip><path d={d} fill="none" stroke={K.ink} strokeWidth="2.600" strokeLinejoin="round" /><path d={spline([[-13, h + 11], [0, h + 8], [13, h + 11], [0, h + 15]])} fill={K.sh1} /></g>;
 };
 export const Head3 = ({lid = 0.55, blink = 0, look = -0.5, lookY = 0.2, brow = 0, browNear = 0, open = 0, wide = 1, smirk = 0, tilt = -3, nod = 0, turn = 0, headset = true}) => {
   const L = Math.max(lid, blink * 0.985), F = turn * 6;
