@@ -1,0 +1,50 @@
+import React from 'react';
+import {AbsoluteFill, staticFile, delayRender, continueRender} from 'remotion';
+import {OfficeV2, CubicleBack, DeskFrontV2, Finish} from '../v2/Office';
+import {Pill, Caption} from '../v2/Look';
+import {Defs3} from '../v3/Sabar';
+import {Desk3} from '../v3/Look';
+
+/* MAS SABAR v5: outline-free drawing cut into layers. Eyelids, pupils and mouth are drawn live.
+   Coordinates are pixels of the 1024 x 1024 drawing. */
+const f = (n) => `flat/${n}.png`, LAYERS = ['type_head', 'type_body', 'type_shadow', 'arm_0_0', ...[0, 1, 2, 3].flatMap((k) => [1, 2, 3, 4, 5, 6, 7].map((l) => `arm_${k}_${l}`))];
+if (typeof window !== 'undefined') { const h = delayRender('flat layers'); Promise.all(LAYERS.map((n) => new Promise((ok) => { const i = new Image(); i.onload = ok; i.onerror = ok; i.src = staticFile(f(n)); }))).then(() => continueRender(h)); }
+const Img = ({n, x = 0, y = 0, w = 1024, h = 1024}) => <image href={staticFile(f(n))} x={x} y={y} width={w} height={h} preserveAspectRatio="none" />;
+const C = {lid: '#9E9E9E', ink: '#2C2C2C', white: '#E4E4E4', dim: '#BDBDBD', line: '#6A6A6A', lip: '#9E9E9E'};
+/* y = lid line; rx, ry = lower half of the eyeball; bow = how much the open lid line curves up */
+const Eye = ({id, x, y, rx, ry, a = 0, r, look, lookY, close}) => {
+  const half = (k, g = 0) => `M ${-rx - g} 0 A ${rx + g} ${Math.max(0.01, ry * k + g)} 0 0 0 ${rx + g} 0`, lo = ry * close * 4 / 3, bow = -4 * (1 - close);
+  const edge = `M ${-rx - 1} 0 C ${-rx * 0.8} ${lo + bow} ${rx * 0.8} ${lo + bow} ${rx + 1} 0`;
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${a})`}><clipPath id={id}><path d={half(1) + ' Z'} /></clipPath>
+      <g clipPath={`url(#${id})`}><rect x={-rx} y="0" width={rx * 2} height={ry + 1} fill={C.white} /><rect x={-rx} y="0" width={rx * 2} height="5.2" fill={C.dim} /><circle cx={look * (rx - r - 5)} cy={1 + lookY * 4} r={r} fill={C.ink} /></g>
+      {close > 0.01 ? <path d={close > 0.97 ? `${half(1, 1)} L ${rx + 1} -7 L ${-rx - 1} -7 Z` : `${edge} L ${rx - 0.5} -7 L ${-rx + 0.5} -7 Z`} fill={C.lid} /> : null}
+      <path d={edge} fill="none" stroke={C.ink} strokeWidth="4.2" strokeLinecap="round" />
+    </g>
+  );
+};
+const Mouth = ({x, y, open, wide}) => {
+  const o = Math.max(0, open), k = Math.min(1, o * 5), w = 30.5 * (1 - 0.42 * k * (1 - wide) - 0.12 * k), h = 29 * o, up = `M ${-w} 4.6 C ${-w * 0.5} -2.6 ${w * 0.35} -3.6 ${w} 5.6`;
+  const low = o < 0.02 ? `C ${w * 0.4} 1.6 ${-w * 0.45} 1.8 ${-w} 4.6 Z` : `C ${w * 0.86} ${3 + h * 1.12} ${-w * 0.8} ${3 + h * 1.18} ${-w} 4.6 Z`;
+  return (
+    <g transform={`translate(${x} ${y})`}><path d={`M -13 ${14 + h * 0.62} Q 0 ${11.6 + h * 0.62} 13 ${15 + h * 0.62} Q 2 ${22.5 + h * 0.5} -13 ${14 + h * 0.62} Z`} fill={C.lip} opacity={1 - 0.5 * k} />
+      {o < 0.02 ? <path d={up + low} fill={C.line} stroke={C.line} strokeWidth="1" strokeLinejoin="round" /> : <g><clipPath id="m5"><path d={up + low} /></clipPath><path d={up + low} fill="#242424" />
+        <g clipPath="url(#m5)"><path d={`M ${-w} -6 H ${w} V ${3 + h * 0.14} Q 0 ${-3 + h * 0.42} ${-w} ${2 + h * 0.14} Z`} fill="#DADADA" /><ellipse cx="-2" cy={h + 4.5} rx={w * 0.62} ry={h * 0.36} fill="#707070" /></g></g>}
+    </g>
+  );
+};
+export const Scene5 = ({zoom = 1, fx = 540, fy = 960, breath = 0, look = -0.25, lookY = 0, close = 0, open = 0, wide = 1, tilt = 0, nod = 0, tap = [0, 0, 0, 0], arm = 0, children}) => {
+  const place = 'translate(158.3 800) scale(0.9656)', k = tap.indexOf(Math.max(...tap)), lv = Math.round(Math.max(...tap) * 7), rise = `translate(0 853) scale(1 ${1 + breath * 0.0022}) translate(0 -853)`;
+  return (
+    <g><Defs3 /><g transform={`translate(540 960) scale(${zoom}) translate(${-fx} ${-fy})`}><OfficeV2 /><CubicleBack />
+      <g transform={`${place} ${rise}`}><Img n="type_body" /><g transform={`translate(0 ${nod * 1.33}) rotate(${tilt} 535 440)`}><Img n="type_head" />
+        <Eye id="e5a" x={344} y={308.4} a={-1.5} rx={27.6} ry={24} r={10.3} look={look} lookY={lookY} close={close} /><Eye id="e5b" x={456} y={308.6} a={1.2} rx={35.2} ry={26} r={11} look={look} lookY={lookY} close={close} />
+        <Mouth x={390.5} y={425} open={open} wide={wide} /></g></g>
+      <Desk3 /><g transform={place}><Img n="type_shadow" x={290} y={770} w={570} h={254} /></g>
+      <g transform={`${place} rotate(${arm} 787 853)`}><Img n={lv ? `arm_${k}_${lv}` : 'arm_0_0'} x={320} y={770} w={540} h={254} /></g>
+      <DeskFrontV2 bottle papers={[884, 1700]} kopi={[790, 1800]} oil={[318, 1838]} /></g>{children}<Finish /></g>
+  );
+};
+const Page = ({children, ...s}) => <AbsoluteFill><svg width="1080" height="1920" viewBox="0 0 1080 1920"><Scene5 {...s}>{children}</Scene5></svg></AbsoluteFill>;
+export const Look5 = () => <Page zoom={1.16} fx={552} fy={1120}><Pill clock="21.12" at={[60, 70]} /><Caption who="PAK BAMBANG ☎" y={1325}>Mas, ini WiFi di rumah saya mati.</Caption></Page>;
+export const Probe5 = (p) => <Page zoom={1.7} fx={580} fy={1330} {...p} />;
