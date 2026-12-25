@@ -7,5 +7,5 @@ E=[("01","endang","Mas, kode SMS-nya sudah masuk."),("02","sabar","Rahasia, ya, 
 REF={'sabar':('o/ref_sabar1.wav',"Selamat malam, dengan Sabar. Ada yang bisa dibantu? Baik, Pak. Matinya dari kapan, ya?"),
 'endang':('o/ref_endang.wav',"Tenang, Mas. Saya orangnya hati-hati. Empat, delapan, dua, sembilan. Ya nggak, lah, Mas. Kode kan rahasia."),
 'rizky':('o/ref_rizky.wav',"Selamat malam, Kakak! Dari kantor pusat. Boleh dibacakan kodenya? Makasih, Kakak! Ramah sekali!")}
-# acting notes for Mas Sabar: p = over-polite, q = dry
-NOTE={'p':"fast pace, passive-aggressive call center agent, exaggerated fake politeness, sarcastic",'q':"talking quickly, dry and sarcastic, unimpressed, sighing"}
+# acting notes for Mas Sabar: p = over-polite, q = dry; for Bu Endang: m = warm
+NOTE={'p':"fast pace, passive-aggressive call center agent, exaggerated fake politeness, sarcastic",'q':"talking quickly, dry and sarcastic, unimpressed, sighing",'m':"cheerful warm middle-aged mother on the phone, relaxed, natural pace"}
