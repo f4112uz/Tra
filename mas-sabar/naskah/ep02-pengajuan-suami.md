@@ -1,6 +1,6 @@
 # Episode 2 script draft: "Pengajuan Suami"
 
-Status: DRAFT, waiting for approval. No voices or video made yet.
+Status: DROPPED (too strange). Replaced by ep02-wifi-mati.md.
 Length: about 85 seconds. Cast: Mas Sabar, Bu Yanti (40s, brisk, businesslike, never rude).
 
 **Real basis:** a widow texted the Purwakarta regent's hotline asking for an established husband, because she had motorbike instalments to pay ([detikInet, 2016](https://inet.detik.com/cyberlife/d-3189947/sms-center-purwakarta-warga-curhat-pelayanan-sampai-minta-jodoh)). Everything else here is invented.

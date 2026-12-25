@@ -86,7 +86,7 @@ export const CubicleBack = ({note = null}) => (
     {note}
   </g>
 );
-export const DeskFrontV2 = ({t = 0, bottle = true}) => (
+export const DeskFrontV2 = ({bottle = true, papers = [806, 1688], kopi = [690, 1772], oil = [500, 1776]}) => (
   <g>
     <path d="M 0 1716 C 60 1690 300 1688 420 1702 L 440 1740 L 0 1760 Z" fill="#000" opacity="0.18" />
     {/* monitor, seen from behind */}
@@ -94,12 +94,12 @@ export const DeskFrontV2 = ({t = 0, bottle = true}) => (
     {[0, 1, 2, 3].map((i) => <path key={i} d={`M ${40 + i * 20} 1420 l 5 62`} stroke={grey(16)} strokeWidth="6" strokeLinecap="round" />)}
     <path d="M 60 1470 L 150 1460 L 160 1744 L 62 1752 Z" fill={grey(20)} /><path d="M 150 1460 L 164 1464 L 172 1738 L 160 1744 Z" fill={grey(58)} /><path d="M -20 1746 L 190 1722 L 262 1758 L 40 1800 L -20 1800 Z" fill={grey(24)} /><path d="M -20 1800 L 40 1800 L 262 1758 V 1768 L 42 1812 H -20 Z" fill={grey(12)} />
     {/* papers */}
-    <g transform="translate(806 1688)">{[[0, 74, -5], [10, 60, 4], [-8, 46, -8], [6, 32, 3], [-2, 18, -4], [4, 4, 5]].map(([x, y, r], i) => <g key={i} transform={`translate(${x} ${y}) rotate(${r})`}><path d="M -10 0 L 196 -24 L 262 36 L 44 66 Z" fill={grey(150)} transform="translate(2 7)" /><path d="M -10 0 L 196 -24 L 262 36 L 44 66 Z" fill={grey(206 + i * 5)} /></g>)}
+    <g transform={`translate(${papers.join(' ')})`}>{[[0, 74, -5], [10, 60, 4], [-8, 46, -8], [6, 32, 3], [-2, 18, -4], [4, 4, 5]].map(([x, y, r], i) => <g key={i} transform={`translate(${x} ${y}) rotate(${r})`}><path d="M -10 0 L 196 -24 L 262 36 L 44 66 Z" fill={grey(150)} transform="translate(2 7)" /><path d="M -10 0 L 196 -24 L 262 36 L 44 66 Z" fill={grey(206 + i * 5)} /></g>)}
       <g transform="translate(4 4) rotate(5)" stroke={grey(140)} strokeWidth="4">{[0, 1, 2, 3].map((i) => <path key={i} d={`M ${26 + i * 11} ${2 + i * 11} L ${150 + i * 11 - (i % 2) * 40} ${-13 + i * 11 + (i % 2) * 5}`} />)}</g></g>
     {/* cold kopi */}
-    <g transform="translate(690 1772)"><ellipse cx="22" cy="6" rx="88" ry="17" fill="#000" opacity="0.28" /><ellipse cx="0" cy="0" rx="72" ry="17" fill={grey(182)} /><ellipse cx="0" cy="-4" rx="56" ry="11" fill={grey(140)} /><path d="M -46 -122 L -38 -6 Q 0 8 38 -6 L 46 -122 Z" fill={grey(188)} opacity="0.92" /><path d="M -42 -76 L -37 -8 Q 0 5 37 -8 L 42 -76 Z" fill={grey(30)} /><ellipse cx="0" cy="-76" rx="42" ry="9" fill={grey(58)} /><ellipse cx="0" cy="-122" rx="46" ry="10" fill="none" stroke={grey(226)} strokeWidth="5" /><path d="M 44 -100 C 84 -104 80 -36 39 -42" fill="none" stroke={grey(196)} strokeWidth="11" /><path d="M -28 -108 L -23 -18" stroke="#fff" strokeWidth="6" opacity="0.5" strokeLinecap="round" /></g>
+    <g transform={`translate(${kopi.join(' ')})`}><ellipse cx="22" cy="6" rx="88" ry="17" fill="#000" opacity="0.28" /><ellipse cx="0" cy="0" rx="72" ry="17" fill={grey(182)} /><ellipse cx="0" cy="-4" rx="56" ry="11" fill={grey(140)} /><path d="M -46 -122 L -38 -6 Q 0 8 38 -6 L 46 -122 Z" fill={grey(188)} opacity="0.92" /><path d="M -42 -76 L -37 -8 Q 0 5 37 -8 L 42 -76 Z" fill={grey(30)} /><ellipse cx="0" cy="-76" rx="42" ry="9" fill={grey(58)} /><ellipse cx="0" cy="-122" rx="46" ry="10" fill="none" stroke={grey(226)} strokeWidth="5" /><path d="M 44 -100 C 84 -104 80 -36 39 -42" fill="none" stroke={grey(196)} strokeWidth="11" /><path d="M -28 -108 L -23 -18" stroke="#fff" strokeWidth="6" opacity="0.5" strokeLinecap="round" /></g>
     {/* the only colour in his life */}
-    {bottle ? <MinyakAngin x={500} y={1776} /> : null}
+    {bottle ? <MinyakAngin x={oil[0]} y={oil[1]} /> : null}
   </g>
 );
 export const DeskTop = () => (
