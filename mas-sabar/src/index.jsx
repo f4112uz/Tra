@@ -6,7 +6,7 @@ import {KeyFrame, OfficeV2Plate, SheetV2} from './v2/Look';
 import {Look3, Type3, Chin3, Minyak3, Ref3} from './v3/Look';
 import {MotionTest} from './v3/Motion';
 import {Motion5} from './v5/Motion';
-import {Look5, Probe5} from './v5/Flat';
+import {Look5, Diam5, Pasrah5, Minyak5, Probe5} from './v5/Flat';
 import {Look4, Chin4, Minyak4, Probe4} from './v4/Cartoon';
 import {Motion4} from './v4/Motion';
 import T from './ep01/timeline.json';
@@ -25,6 +25,9 @@ const Root = () => (<>
   <Still id="V3-Ref-Chin" component={Ref3} width={1024} height={1024} defaultProps={{m: 1, look: 0.34, lookY: -0.05, turn: 0.5}} />
   <Still id="V3-Ref-Minyak" component={Ref3} width={1024} height={1024} defaultProps={{m: 1, to: 'minyak', blink: 1}} />
   <Still id="V5-Look" component={Look5} width={1080} height={1920} />
+  <Still id="V5-Diam" component={Diam5} width={1080} height={1920} />
+  <Still id="V5-Pasrah" component={Pasrah5} width={1080} height={1920} />
+  <Still id="V5-Minyak" component={Minyak5} width={1080} height={1920} />
   <Still id="V5-P1" component={Probe5} width={1080} height={1920} defaultProps={{open: 0.75, look: 0.3, tilt: 1.5, tap: [0, 1, 0, 0]}} />
   <Still id="V5-P2" component={Probe5} width={1080} height={1920} defaultProps={{close: 1, tilt: -1.5, open: 0.25, tap: [0, 0, 0, 1]}} />
   <Still id="V4-Look" component={Look4} width={1080} height={1920} />

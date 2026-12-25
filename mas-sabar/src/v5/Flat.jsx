@@ -7,18 +7,18 @@ import {Desk3} from '../v3/Look';
 
 /* MAS SABAR v5: outline-free drawing cut into layers. Eyelids, pupils and mouth are drawn live.
    Coordinates are pixels of the 1024 x 1024 drawing. */
-const f = (n) => `flat/${n}.png`, LAYERS = ['type_head', 'type_body', 'type_shadow', 'arm_0_0', ...[0, 1, 2, 3].flatMap((k) => [1, 2, 3, 4, 5, 6, 7].map((l) => `arm_${k}_${l}`))];
+const f = (n) => `flat/${n}.png`, LAYERS = ['type_head', 'type_brow', 'type_body', ...['diam', 'pasrah', 'minyak'].flatMap((p) => [`${p}_body`, `${p}_front`, `${p}_shadow`]), 'type_shadow', 'arm_0_0', ...[0, 1, 2, 3].flatMap((k) => [1, 2, 3, 4, 5, 6, 7].map((l) => `arm_${k}_${l}`))];
 if (typeof window !== 'undefined') { const h = delayRender('flat layers'); Promise.all(LAYERS.map((n) => new Promise((ok) => { const i = new Image(); i.onload = ok; i.onerror = ok; i.src = staticFile(f(n)); }))).then(() => continueRender(h)); }
 const Img = ({n, x = 0, y = 0, w = 1024, h = 1024}) => <image href={staticFile(f(n))} x={x} y={y} width={w} height={h} preserveAspectRatio="none" />;
 const C = {lid: '#9E9E9E', ink: '#2C2C2C', white: '#E4E4E4', dim: '#BDBDBD', line: '#6A6A6A', lip: '#9E9E9E'};
-/* y = lid line; rx, ry = lower half of the eyeball; bow = how much the open lid line curves up */
+/* y = lid line; rx, ry = lower half of the eyeball. The upper lid comes down and the lower lid comes up, meeting in the middle. */
 const Eye = ({id, x, y, rx, ry, a = 0, r, look, lookY, close}) => {
-  const half = (k, g = 0) => `M ${-rx - g} 0 A ${rx + g} ${Math.max(0.01, ry * k + g)} 0 0 0 ${rx + g} 0`, lo = ry * close * 4 / 3, bow = -4 * (1 - close);
-  const edge = `M ${-rx - 1} 0 C ${-rx * 0.8} ${lo + bow} ${rx * 0.8} ${lo + bow} ${rx + 1} 0`;
+  const end = 8 * close, up = -3 * (1 - close) + 16.5 * close, low = ry * (1 - close) + 16.5 * close, k = (m) => (m - 0.25 * end) / 0.75;
+  const arc = `M ${-rx} 0 A ${rx} ${ry} 0 0 0 ${rx} 0`, curve = (m) => `C ${rx * 0.8} ${k(m)} ${-rx * 0.8} ${k(m)} ${-rx - 1} ${end}`, edge = `M ${rx + 1} ${end} ${curve(up)}`;
   return (
-    <g transform={`translate(${x} ${y}) rotate(${a})`}><clipPath id={id}><path d={half(1) + ' Z'} /></clipPath>
-      <g clipPath={`url(#${id})`}><rect x={-rx} y="0" width={rx * 2} height={ry + 1} fill={C.white} /><rect x={-rx} y="0" width={rx * 2} height="5.2" fill={C.dim} /><circle cx={look * (rx - r - 5)} cy={1 + lookY * 4} r={r} fill={C.ink} /></g>
-      {close > 0.01 ? <path d={close > 0.97 ? `${half(1, 1)} L ${rx + 1} -7 L ${-rx - 1} -7 Z` : `${edge} L ${rx - 0.5} -7 L ${-rx + 0.5} -7 Z`} fill={C.lid} /> : null}
+    <g transform={`translate(${x} ${y}) rotate(${a})`}><clipPath id={id}><path d={arc + ' Z'} /></clipPath>
+      {close < 0.97 ? <g clipPath={`url(#${id})`}><rect x={-rx} y="0" width={rx * 2} height={ry + 1} fill={C.white} /><rect x={-rx} y={up} width={rx * 2} height="7.5" fill={C.dim} /><circle cx={look * (rx - r - 5)} cy={1 + lookY * 4} r={r} fill={C.ink} />
+        {close > 0.01 ? <g fill={C.lid}><path d={`M ${-rx - 1} ${end} V ${ry + 3} H ${rx + 1} V ${end} ${curve(low)} Z`} /><path d={`${edge} V -9 H ${rx + 1} Z`} /></g> : null}</g> : null}
       <path d={edge} fill="none" stroke={C.ink} strokeWidth="4.2" strokeLinecap="round" />
     </g>
   );
@@ -33,18 +33,22 @@ const Mouth = ({x, y, open, wide}) => {
     </g>
   );
 };
-export const Scene5 = ({zoom = 1, fx = 540, fy = 960, breath = 0, look = -0.25, lookY = 0, close = 0, open = 0, wide = 1, tilt = 0, nod = 0, tap = [0, 0, 0, 0], arm = 0, children}) => {
-  const place = 'translate(158.3 800) scale(0.9656)', k = tap.indexOf(Math.max(...tap)), lv = Math.round(Math.max(...tap) * 7), rise = `translate(0 853) scale(1 ${1 + breath * 0.0022}) translate(0 -853)`;
+export const Scene5 = ({zoom = 1, fx = 540, fy = 960, breath = 0, look = -0.25, lookY = 0, close = 0, open = 0, wide = 1, tilt = 0, nod = 0, tap = [0, 0, 0, 0], arm = 0, brow = 0, pose = 'type', children}) => {
+  const type = pose === 'type', calm = pose === 'pasrah' ? 0.3 : pose === 'minyak' ? 0.45 : 1, place = 'translate(158.3 800) scale(0.9656)', k = tap.indexOf(Math.max(...tap)), lv = Math.round(Math.max(...tap) * 7), rise = `translate(0 853) scale(1 ${1 + breath * 0.0022}) translate(0 -853)`;
   return (
     <g><Defs3 /><g transform={`translate(540 960) scale(${zoom}) translate(${-fx} ${-fy})`}><OfficeV2 /><CubicleBack />
-      <g transform={`${place} ${rise}`}><Img n="type_body" /><g transform={`translate(0 ${nod * 1.33}) rotate(${tilt} 535 440)`}><Img n="type_head" />
+      <g transform={`${place} ${rise}`}><Img n={`${pose}_body`} /><g transform={`translate(0 ${nod * 1.33 * calm}) rotate(${tilt * calm} 535 440)`}><Img n="type_head" /><Img n="type_brow" x={290} y={230 - brow * 5} w={230} h={70} />
         <Eye id="e5a" x={344} y={308.4} a={-1.5} rx={27.6} ry={24} r={10.3} look={look} lookY={lookY} close={close} /><Eye id="e5b" x={456} y={308.6} a={1.2} rx={35.2} ry={26} r={11} look={look} lookY={lookY} close={close} />
         <Mouth x={390.5} y={425} open={open} wide={wide} /></g></g>
-      <Desk3 /><g transform={place}><Img n="type_shadow" x={290} y={770} w={570} h={254} /></g>
+      <Desk3 />{type ? null : <g><g transform={place}><Img n={`${pose}_shadow`} /></g><g transform={`${place} ${rise}`}><Img n={`${pose}_front`} /></g></g>}
+      <g transform={place}><Img n="type_shadow" x={290} y={770} w={570} h={254} /></g>
       <g transform={`${place} rotate(${arm} 787 853)`}><Img n={lv ? `arm_${k}_${lv}` : 'arm_0_0'} x={320} y={770} w={540} h={254} /></g>
-      <DeskFrontV2 bottle papers={[884, 1700]} kopi={[790, 1800]} oil={[318, 1838]} /></g>{children}<Finish /></g>
+      <DeskFrontV2 bottle={pose !== 'minyak'} papers={[884, 1700]} kopi={[790, 1800]} oil={[318, 1838]} /></g>{children}<Finish /></g>
   );
 };
 const Page = ({children, ...s}) => <AbsoluteFill><svg width="1080" height="1920" viewBox="0 0 1080 1920"><Scene5 {...s}>{children}</Scene5></svg></AbsoluteFill>;
 export const Look5 = () => <Page zoom={1.16} fx={552} fy={1120}><Pill clock="21.12" at={[60, 70]} /><Caption who="PAK BAMBANG ☎" y={1325}>Mas, ini WiFi di rumah saya mati.</Caption></Page>;
+export const Diam5 = () => <Page pose="diam" zoom={1.5} fx={560} fy={1250} look={0.12}><Pill clock="21.14" at={[60, 70]} /></Page>;
+export const Pasrah5 = () => <Page pose="pasrah" zoom={1.5} fx={545} fy={1250} look={-0.2}><Pill clock="21.14" at={[60, 70]} /><Caption who="MAS SABAR" y={1325}>Modemnya pakai listrik, Pak.</Caption></Page>;
+export const Minyak5 = () => <Page pose="minyak" zoom={1.5} fx={540} fy={1250} close={1} brow={0.6}><Pill clock="21.16" at={[60, 70]} /></Page>;
 export const Probe5 = (p) => <Page zoom={1.7} fx={580} fy={1330} {...p} />;
