@@ -1,6 +1,6 @@
 # Episode 3 script draft: "Kode Rahasia"
 
-Status: APPROVED. Voices: Bu Endang A, Rizky B.
+Status: DONE, out/ep03/ep03-kode-rahasia.mp4. Voices: Bu Endang A, Rizky B.
 Cast: Mas Sabar, Bu Endang (50s, cheerful, proud of how careful she is), Rizky (a scammer, the friendliest voice in the whole series).
 Length: 57.9 s with the end card (15 lines, 87 words). Hard limit 60 s.
 

@@ -35,7 +35,7 @@ const NODS = [at('02', 'termasuk') + 0.1, at('10', 'pertahankan') + 0.1, s('12')
 /* captions: one sentence at a time, so a punchline never shows before it is said. Very short sentences join up; long ones break at a comma. */
 const WHO = {sabar: 'MAS SABAR', endang: 'BU ENDANG ☎', rizky: '“KANTOR PUSAT” ☎'}, say = (c) => c.map((w) => w.t).join(' ');
 const SUBS = T.lines.flatMap((l) => {
-  const C = [[]]; l.words.forEach((w, i) => { const c = C[C.length - 1]; c.push(w); const txt = say(c), left = say(l.words.slice(i + 1)), end = /[.?!]$/.test(w.t) && txt.length >= 11, long = /,$/.test(w.t) && txt.length > 20 && txt.length + left.length > 48 && !/^(Pak|Mas|Bu)[.?!]/.test(left); if (left && (end || long)) C.push([]); });
+  const C = [[]]; l.words.forEach((w, i) => { const c = C[C.length - 1]; c.push(w); const txt = say(c), left = say(l.words.slice(i + 1)), end = /[.?!]$/.test(w.t) && txt.length >= 11, long = /,$/.test(w.t) && txt.length > 20 && txt.length + left.length > 48 && !/^(Pak|Mas|Bu|lho|ya|kan)[.?!]/.test(left); if (left && (end || long)) C.push([]); });
   return C.map((c, i) => ({who: l.who, text: say(c), a: i ? c[0].s - 0.04 : l.start - 0.02, b: C[i + 1] ? C[i + 1][0].s - 0.04 : l.end + 0.3}));
 }).map((c, i, A) => ({...c, b: A[i + 1] ? Math.min(c.b, A[i + 1].a) : c.b}));
 const ease = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
