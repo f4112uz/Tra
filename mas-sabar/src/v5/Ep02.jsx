@@ -12,7 +12,7 @@ const L = Object.fromEntries(T.lines.map((l) => [l.id, l])), E = T.events, s = (
 const SHOTS = [
   {t: 0, pose: 'type', z: 1.16, fx: 552, fy: 1120}, {t: s('05') - 0.18, pose: 'type', z: 1.42, fx: 552, fy: 1215}, {t: s('09') - 0.2, pose: 'type', z: 1.58, fx: 548, fy: 1235}, {t: s('11') - 0.2, pose: 'type', z: 1.3, fx: 552, fy: 1170},
   {t: E.bump + 0.34, pose: 'diam', z: 1.42, fx: 556, fy: 1215, push: 0.12}, {t: s('15') - 0.3, pose: 'pasrah', z: 1.5, fx: 548, fy: 1225, push: 0.06}, {t: s('18') - 0.12, pose: 'pasrah', z: 1.16, fx: 552, fy: 1120}, {t: e('18') + 0.02, pose: 'pasrah', z: 1.62, fx: 540, fy: 1235},
-  {t: at('19', 'tapi') - 0.06, pose: 'pasrah', z: 1.1, fx: 548, fy: 1080}, {t: s('21') - 0.15, pose: 'pasrah', z: 1.5, fx: 548, fy: 1225},
+  {t: at('19', 'tapi') - 0.06, pose: 'pasrah', z: 1.46, fx: 622, fy: 1020}, {t: s('21') - 0.15, pose: 'pasrah', z: 1.5, fx: 548, fy: 1225},
   {t: s('23') - 0.25, pose: 'diam', z: 1.42, fx: 556, fy: 1215, push: 0.08}, {t: E.minyak, pose: 'minyak', z: 1.42, fx: 545, fy: 1225, push: 0.05}, {t: E.pickup, pose: 'type', z: 1.2, fx: 552, fy: 1130, push: 0.05},
 ];
 const MON = -0.32, CAM = 0.36;                                                    // where his eyes rest: his monitor, or us

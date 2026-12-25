@@ -5,7 +5,7 @@ import json, os, subprocess, wave
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 SR = 44100; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); rng = np.random.default_rng(7)
-def load(f, k=1): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-af', f'atempo={k}', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).astype(float)
+def load(f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).astype(float)
 def bp(x, lo, hi, o=2): return sosfilt(butter(o, [lo, hi], 'band', fs=SR, output='sos'), x)
 def lp(x, f, o=2): return sosfilt(butter(o, f, 'low', fs=SR, output='sos'), x)
 def t_(d): return np.arange(int(d*SR))/SR
@@ -15,20 +15,34 @@ def loud(x):                                                                    
 def phone(x):                                                                   # caller = telephone band, evened out like a phone line does, soft clip, same loudness in every line
     x = norm(bp(x, 300, 3700), .15); e = np.sqrt(np.maximum(lp(x**2, 9, 1), 1e-9)); x = x*np.minimum(1.6, (np.maximum(e, .04)/.15)**-.45); x = np.tanh(x*1.4); return x*(.125/loud(x))
 
-# Mas Sabar's pace: every line is brought up to this many letters per second (pitch is kept). Never slowed down, never more than 22% faster.
-PACE, FASTEST = 16.5, 1.22
-def speed(l): return min(FASTEST, max(1, PACE*(l['span'][1]-l['span'][0])/len(' '.join(w[0] for w in l['words'])))) if l['who'] == 'sabar' else 1
-HOLD = {'12': (1.40, .72)}   # extra silence inside a line (cut point in the recording, seconds): room for the thump before "Aduh"
+# Mas Sabar's pace: every line is brought up to this many letters per second (pitch is kept). Never slowed down, never more than 16% faster than recorded.
+# Breaths between his sentences are cut down to BREATH seconds first.
+PACE, FASTEST, BREATH = 16, 1.16, .3
+def tempo(x, k): return x if k <= 1.005 else np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', f'atempo={k:.4f}', '-f', 'f32le', '-'], input=x.astype(np.float32).tobytes(), capture_output=True, check=True).stdout, np.float32).astype(float)
+def quicker(x, words, end):                                                     # x starts at 0; returns the faster sound, its word times and its length
+    h = int(.02*SR); e = np.array([np.sqrt((x[i:i+h]**2).mean()) for i in range(0, len(x)-h, h)]); q = e < np.percentile(e, 95)*.045; cuts = []; i = 0
+    while i < len(q):
+        j = i
+        while j < len(q) and q[j]: j += 1
+        if (j-i)*.02 > BREATH and i > 3 and j < len(q)-3: cuts.append((i*.02+BREATH/2, j*.02-BREATH/2))
+        i = max(j, i+1)
+    gone = lambda t: sum(max(0, min(t, b)-a) for a, b in cuts); y = []; p = 0; f = int(.01*SR)
+    for a, b in cuts+[(len(x)/SR, None)]:
+        c = x[int(p*SR):int(a*SR)].copy(); c[:f] *= np.linspace(0, 1, f) if p else 1; c[-f:] *= np.linspace(1, 0, f) if b else 1; y.append(c); p = b
+    k = min(FASTEST, max(1, PACE*(end-gone(end))/len(' '.join(w[0] for w in words)))); return tempo(np.concatenate(y), k), [(w, (a-gone(a))/k, (b-gone(b))/k) for w, a, b in words], k, sum(b-a for a, b in cuts)
+HOLD = {'12': (.75, .72)}   # extra silence inside a line (cut point after its start, seconds): room for the thump before "Aduh"
 # pause before each line, in seconds. The long ones are the comedy.
 GAP = {'01': .55, '02': .35, '03': .3, '04': .3, '05': .3, '06': .35, '07': .3, '08': .85, '09': .35, '10': .35, '11': .4, '12': .6, '13': .5, '14': .4, '15': 3.0, '16': .45,
        '17': 2.0, '18': .65, '19': 1.5, '20': .75, '21': .3, '22': .55, '23': .35, '24': .85, '25': .6, '26': .6, '27': 2.0, '28': 6.9, '29': .75, '30': .8}
-SRC = json.load(open(f'{ROOT}/voice/ep02/lines.json')); t = 0; lines = []; take = {}
+SRC = json.load(open(f'{ROOT}/voice/ep02/lines.json')); t = 0; lines = []; notes = []; take = {}
 for l in SRC:
-    k = speed(l); a, b = [v/k for v in l['span']]; l['words'] = [(w, p/k, q/k) for w, p, q in l['words']]; a = max(0, a-.05); b += .10; x = load(f"{ROOT}/voice/ep02/{l['file']}", k)[int(a*SR):int(b*SR)]; f = int(.012*SR); x[:f] *= np.linspace(0, 1, f); x[-3*f:] *= np.linspace(1, 0, 3*f)
+    a, b = l['span']; a = max(0, a-.05); x = load(f"{ROOT}/voice/ep02/{l['file']}")[int(a*SR):int((b+.10)*SR)]; l['words'] = [(w, p-a, q-a) for w, p, q in l['words']]; k = 1; cut = 0
+    if l['who'] == 'sabar': x, l['words'], k, cut = quicker(x, l['words'], b-a)
+    a, b = 0, len(x)/SR; f = int(.012*SR); x[:f] *= np.linspace(0, 1, f); x[-3*f:] *= np.linspace(1, 0, 3*f); l['note'] = f'x{k:.2f} -{cut:.2f}s' if l['who'] == 'sabar' else ''
     if l['id'] in HOLD:
         c, d = HOLD[l['id']]; i = int((c-a)*SR); x = np.concatenate([x[:i], np.zeros(int(d*SR)), x[i:]]); l['words'] = [(w, p+d*(p > c), q+d*(p > c)) for w, p, q in l['words']]; b += d
     t += GAP[l['id']]; take[l['id']] = norm(x, .15) if l['who'] == 'sabar' else phone(x)
-    lines.append(dict(id=l['id'], who=l['who'], start=round(t, 3), end=round(t+b-a, 3), words=[dict(t=w, s=round(t+p-a, 3), e=round(t+q-a, 3)) for w, p, q in l['words']])); t += b-a
+    notes.append(l['note']); lines.append(dict(id=l['id'], who=l['who'], start=round(t, 3), end=round(t+b-a, 3), words=[dict(t=w, s=round(t+p-a, 3), e=round(t+q-a, 3)) for w, p, q in l['words']])); t += b-a
 S = {l['id']: l['start'] for l in lines}; E = {l['id']: l['end'] for l in lines}
 black = E['30']+1.7; total = black+2.6; N = int(total*SR)+1; dry, caller, fx = np.zeros(N), np.zeros(N), np.zeros(N)
 def put(buf, x, at, g=1.0): i = int(at*SR); j = min(N, i+len(x)); buf[i:j] += x[:j-i]*g
@@ -70,4 +84,4 @@ FPS = 30; nf = int(np.ceil(total*FPS)); hop = SR//FPS
 def envl(b): e = np.array([np.sqrt((b[i*hop:(i+1)*hop]**2).mean()) if (i+1)*hop <= N else 0 for i in range(nf)]); return [round(float(v), 2) for v in np.clip(e/.24, 0, 1)]
 json.dump(dict(fps=FPS, duration=round(total, 3), lines=lines, keys=KEYS, events={k: round(v, 3) for k, v in ev.items()}, envSabar=envl(dry)), open(f'{ROOT}/src/ep02/timeline.json', 'w'), ensure_ascii=False)
 print('duration', round(total, 2), 's |', {k: round(v, 2) for k, v in ev.items()}, '| typing', KEYS)
-for l in lines: print(f"{l['start']:6.2f} {l['end']:6.2f} {l['who']:8}{' '.join(w['t'] for w in l['words'])}")
+for l, n in zip(lines, notes): print(f"{l['start']:6.2f} {l['end']:6.2f} {l['who']:8}{' '.join(w['t'] for w in l['words'])}  {n}")
