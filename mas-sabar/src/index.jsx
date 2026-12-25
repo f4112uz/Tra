@@ -2,6 +2,7 @@ import React from 'react';
 import {registerRoot, Composition, Still, staticFile, continueRender, delayRender} from 'remotion';
 import {Ep01} from './Ep01';
 import {CharacterSheet, OfficePlate, SabarCutout} from './Sheet';
+import {KeyFrame, OfficeV2Plate, SheetV2} from './v2/Look';
 import T from './ep01/timeline.json';
 
 const h = delayRender('fonts');
@@ -11,6 +12,9 @@ const Root = () => (<>
   <Still id="CharacterSheet" component={CharacterSheet} width={3600} height={3260} />
   <Still id="OfficePlate" component={OfficePlate} width={1080} height={1920} />
   <Still id="SabarCutout" component={SabarCutout} width={1080} height={1340} />
+  <Still id="V2-Look" component={KeyFrame} width={1080} height={1920} />
+  <Still id="V2-Office" component={OfficeV2Plate} width={1080} height={1920} />
+  <Still id="V2-Sheet" component={SheetV2} width={3200} height={2760} />
   <Composition id="Ep01-KartuATM" component={Ep01} width={1080} height={1920} fps={T.fps} durationInFrames={T.frames} />
 </>);
 registerRoot(Root);
