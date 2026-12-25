@@ -1,17 +1,15 @@
 import { Audio } from "@remotion/media";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import {
   AbsoluteFill,
   staticFile,
   useCurrentFrame,
-  useDelayRender,
   useVideoConfig,
 } from "remotion";
 import * as THREE from "three";
 import {
   c,
   display,
-  fontsReady,
   glide,
   inOut,
   Key,
@@ -26,6 +24,7 @@ import {
   unroll,
   useTall,
 } from "./theme";
+import { Corners, Gate } from "./stage";
 import { arrive, Caption } from "./type";
 import { Pose, Roll, Sheet } from "./world/paper";
 import {
@@ -420,16 +419,6 @@ const World: React.FC<{ t: number; view: View; tall: boolean }> = ({
   );
 };
 
-/** The corners fall off a little, as they do in a photograph. */
-const Corners: React.FC = () => (
-  <AbsoluteFill
-    style={{
-      background:
-        "radial-gradient(ellipse 82% 82% at 50% 46%, transparent 58%, rgba(70,52,24,0.10) 100%)",
-    }}
-  />
-);
-
 const Words: React.FC<{ t: number }> = ({ t }) => {
   const tall = useTall();
   const big = tall ? 104 : 96;
@@ -613,19 +602,6 @@ const RollNote: React.FC<{ t: number }> = ({ t }) => {
       berturut-turut. UU&nbsp;27/2026, Pasal&nbsp;232&nbsp;dan&nbsp;237.
     </div>
   );
-};
-
-const Gate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { delayRender, continueRender } = useDelayRender();
-  const [ready, setReady] = useState(false);
-  const [handle] = useState(() => delayRender("Loading fonts"));
-  useEffect(() => {
-    fontsReady.then(() => {
-      setReady(true);
-      continueRender(handle);
-    });
-  }, [handle, continueRender]);
-  return ready ? <>{children}</> : null;
 };
 
 const Picture: React.FC = () => {

@@ -5,9 +5,13 @@ import { c, display, linear, ramp, sans, serif, T, useTall } from "./theme";
 export const useMargin = () =>
   useTall() ? { x: 84, y: 236 } : { x: 124, y: 0 };
 
-type Line = keyof typeof T.vo;
+/** Every line of a voice-over, with the time each word starts. */
+export type Voice = Record<
+  string,
+  { at: number; end: number; words: (string | number)[][] }
+>;
 type Part = {
-  vo: Line;
+  vo: string;
   from?: number;
   to?: number;
   /** Words per row. */
@@ -24,15 +28,25 @@ type Part = {
 export const Caption: React.FC<{
   t: number;
   parts: Part[];
+  voice?: Voice;
   size: number;
   out: number;
   top?: number;
   quote?: boolean;
   keep?: boolean;
-}> = ({ t, parts, size, out, top, quote = false, keep = false }) => {
+}> = ({
+  t,
+  parts,
+  voice = T.vo as Voice,
+  size,
+  out,
+  top,
+  quote = false,
+  keep = false,
+}) => {
   const m = useMargin();
   const tall = useTall();
-  const words = parts.map((p) => T.vo[p.vo].words.slice(p.from, p.to));
+  const words = parts.map((p) => voice[p.vo].words.slice(p.from, p.to));
   const gone = ramp(t, out, 0.3, 0, 1, linear);
   if (gone >= 1 || t < (words[0][0][1] as number) - 0.3) {
     return null;

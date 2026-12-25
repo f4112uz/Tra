@@ -2,16 +2,16 @@ import * as THREE from "three";
 import { LOGO } from "../logo";
 import { c, display, sans, serif } from "../theme";
 
-type G = CanvasRenderingContext2D;
+export type G = CanvasRenderingContext2D;
 
-const canvas = (w: number, h: number) => {
+export const canvas = (w: number, h: number) => {
   const cv = document.createElement("canvas");
   cv.width = w;
   cv.height = h;
   return cv;
 };
 
-const texture = (cv: HTMLCanvasElement) => {
+export const texture = (cv: HTMLCanvasElement) => {
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 16;
@@ -19,7 +19,7 @@ const texture = (cv: HTMLCanvasElement) => {
 };
 
 /** Prints once on paper. `s` is pixels per centimetre. */
-const print = (w: number, h: number, s: number, draw: (g: G) => void) => {
+export const print = (w: number, h: number, s: number, draw: (g: G) => void) => {
   const cv = canvas(Math.round(w * s), Math.round(h * s));
   const g = cv.getContext("2d")!;
   g.fillStyle = c.surface;
@@ -30,12 +30,12 @@ const print = (w: number, h: number, s: number, draw: (g: G) => void) => {
   return texture(cv);
 };
 
-const type = (g: G, font: string, size: number, weight = 400, track = 0) => {
+export const type = (g: G, font: string, size: number, weight = 400, track = 0) => {
   g.font = `${font === serif ? "italic " : ""}${weight} ${size}px "${font}"`;
   g.letterSpacing = `${track * size}px`;
 };
 
-const wrap = (
+export const wrap = (
   g: G,
   text: string,
   x: number,
@@ -111,7 +111,7 @@ export const letter = () =>
   });
 
 /** Vermilion ink on paper: a touch deeper, because the sun lifts it. */
-const PRINT_HOT = "#dc3400";
+export const PRINT_HOT = "#dc3400";
 
 /** One month of wages is `month` cm of paper, in both rolls. */
 export const roll = (
@@ -260,7 +260,7 @@ const bolt = () => {
 };
 
 /** The real wordmark. `open` lets the letters out from behind the disc. */
-const wordmark = (
+export const wordmark = (
   g: G,
   o: { width: number; disc: number; bolt: number; open: number },
 ) => {
@@ -343,7 +343,7 @@ export type ScreenState = {
 export const SCREEN = { w: 1095, h: 2310 };
 export const DISC_CM = 1.72; // radius of the disc on the upright phone
 
-const rupiah = (n: number) =>
+export const rupiah = (n: number) =>
   `Rp${Math.round(n)
     .toString()
     .replace(/\B(?=(\d{3})+$)/g, ".")}`;

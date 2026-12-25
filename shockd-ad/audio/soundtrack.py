@@ -4,9 +4,8 @@ Reads src/timeline.json, so sound follows picture.
 Run: npm run sound  ->  public/soundtrack.wav
 """
 import json
+from functools import partial
 import numpy as np
-from scipy.io import wavfile
-from scipy.signal import fftconvolve
 from synth import *
 
 T = json.load(open(f"{HERE}/../src/timeline.json"))
@@ -14,32 +13,9 @@ N = int(T["duration"] * SR)
 Q = T["cue"]
 B = 60 / 88                                                   # one beat
 music, drums, sfx, vo = (np.zeros((2, N)) for _ in range(4))
-TAU = 2 * np.pi
 
 
-def keys(n, d=2.4, bright=1.0):
-    """Felt piano: soft hammer, quick upper partials, long low ones."""
-    t = tt(d); f = hz(n)
-    x = sum(a * np.sin(TAU * f * h * (1 + 0.0004 * h * h) * t + h) * np.exp(-t * (1.3 + 1.4 * h)) for h, a in ((1, 1), (2, .46 * bright), (3, .18 * bright), (4, .08 * bright), (5, .03 * bright)))
-    thud = filt(rng.standard_normal(len(t)), "low", 800) * np.exp(-t * 60) * 0.12
-    return (x + thud) * np.minimum(1, t / 0.005) * np.minimum(1, (d - t) / 0.1)
-
-
-def lay(ch, at, d, cut, gain, a=.5, r=.9):
-    """Warm strings, slowly in and out."""
-    at = max(0, at); i = int(at * SR)
-    if i >= N: return
-    L, R = np.zeros(int(d * SR)), np.zeros(int(d * SR))
-    for n in ch:
-        for det, side in ((-.07, 0), (-.02, 1), (.03, 0), (.08, 1)):
-            s = saw(hz(n + det), d, rng.random())
-            L += s * (.62 if side == 0 else .38); R += s * (.38 if side == 0 else .62)
-    e = env(d, a, r); p = np.stack([filt(L, "low", cut) * e, filt(R, "low", cut) * e]) / (len(ch) * 4)
-    music[:, i:i + p.shape[1]] += p[:, : N - i] * gain
-
-
-def sub(n, d, decay):
-    t = tt(d); return np.sin(TAU * hz(n) * t) * np.exp(-t * decay) * np.minimum(1, t / .01) * np.minimum(1, (d - t) / .1)
+lay = partial(strings, music)
 
 
 def buzz(d):
@@ -47,28 +23,6 @@ def buzz(d):
     t = tt(d); x = np.sign(np.sin(TAU * 158 * t)) * .4 + np.sin(TAU * 158 * t)
     x = filt(x, "low", 900) + .25 * filt(x * rng.standard_normal(len(t)), "band", [300, 1800])
     return x * env(d, .015, .06) * (.8 + .2 * np.sin(TAU * 23 * t))
-
-
-def paper(d, up=True, grain=1.0):
-    """Paper on a table: airy noise with small irregular grains."""
-    n = int(d * SR); k = np.linspace(0, 1, n)
-    air = filt(rng.standard_normal(n), "band", [900, 6200])
-    g = filt((rng.random(n) > .9975) * rng.standard_normal(n), "band", [1500, 9000]) * 9
-    shape = np.sin(np.pi * k ** (.5 if up else 1.5)) ** 1.3
-    return (air * .55 + g * grain) * shape
-
-
-def tok(n):
-    t = tt(.2); f = hz(n)
-    return np.sin(TAU * f * t) * np.exp(-t * 26) + .35 * np.sin(TAU * f * 2.7 * t) * np.exp(-t * 55)
-
-
-def soft_kick():
-    t = tt(.36); return np.sin(TAU * np.cumsum(43 + 62 * np.exp(-t * 30)) / SR) * np.exp(-t * 9)
-
-
-def brush(a=.02):
-    t = tt(.14); return filt(rng.standard_normal(len(t)), "band", [3800, 10500]) * np.minimum(1, t / a) * np.exp(-t * 34)
 
 
 # --- 1. a normal morning, one note short of comfortable
@@ -175,21 +129,5 @@ for k, n in enumerate((72, 76, 79, 84, 81, 77, 84)):
 put(sfx, ping(89, 1.0), Q["site"] + .1, .04)
 
 speak(vo, T, "vo")
-
-# --- one room for everything but the voice, then the mix
-ir = rng.standard_normal((2, int(2.3 * SR))) * np.exp(-tt(2.3) * 2.9)
-ir = np.stack([filt(filt(c, "low", 3800), "high", 240) for c in ir]); ir /= np.sqrt((ir ** 2).sum(1, keepdims=True))
-wet = lambda x, g: x + g * fftconvolve(x, ir, axes=1)[:, :N]
-music, sfx, drums = wet(music, .36), wet(sfx, .30), wet(drums, .12)
-
-music *= 1 - .22 * np.clip(follow(drums, .002, .10) / .5, 0, 1)
-duck = np.clip(follow(vo, .03, .28) / .22, 0, 1)
-bed = .98 * (music * (1 - .62 * duck) + drums * (1 - .5 * duck) * .8 + sfx * (1 - .45 * duck))
-mix = bed + vo * 1.18
-mix[:, -int(1.1 * SR):] *= np.linspace(1, 0, int(1.1 * SR)) ** 1.5
-mix = np.tanh(mix * 1.1) * .93
-wavfile.write(f"{HERE}/../out_mix.wav", SR, (mix.T * 32767 * .97).astype(np.int16))
-sp = duck > .5
-print("voice over bed while speaking: %.1f dB" % (20 * np.log10(np.sqrt((vo[:, sp] ** 2).mean()) * 1.18 / np.sqrt((bed[:, sp] ** 2).mean()))))
 marks = [0, Q["letter"], Q["strike"], Q["phone"], Q["rolls"], Q["calm"], Q["docs"], Q["turn"], Q["end"], T["duration"]]
-for a, b in zip(marks[:-1], marks[1:]): print("%5.1f-%5.1f  %.1f dB" % (a, b, 20 * np.log10(np.sqrt((mix[:, int(a * SR):int(b * SR)] ** 2).mean()) + 1e-9)))
+finish(music, drums, sfx, vo, marks)
