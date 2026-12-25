@@ -1,9 +1,9 @@
-# Episode 2 script draft 2: "WiFi Mati"
+# Episode 2 script: "WiFi Mati"
 
-Status: DRAFT, waiting for approval. No voices or video made yet.
+Status: script approved, both voices approved. The extra ending below was added on my recommendation, so check it in the video.
 Replaces "Pengajuan Suami". Cast: Mas Sabar, Pak Bambang (50s, polite, a bit tired, completely normal).
 
-Length: about 85 seconds (158 words). Voices would cost about 1,000 ElevenLabs credits.
+Length: about 1 min 45 s with the extra ending and end card. Voices: VoxCPM2 (free, runs on our own machine, no ElevenLabs credits). Say in the post that the voices are AI-made.
 
 **Real basis:** a WordPerfect support tech once took a call from someone whose computer had died, and slowly found out the power was out in their building. The tech patiently explained that computers need electricity, just like the office lights ([Snopes](https://www.snopes.com/fact-check/word-imperfect/)). The famous rude ending of that story was only what the tech wished they had said. This version moves it to a WiFi call in Indonesia; the names and wording are invented.
 
@@ -39,7 +39,7 @@ Length: about 85 seconds (158 words). Voices would cost about 1,000 ElevenLabs c
 | 26 | Pak Bambang | Waduh. Sudah saya pencet. | Oh no. I already pressed it. | Beep. His monitor light changes. **2 s.** |
 | 27 | Sabar | Baik, Pak. Terima kasih. | Understood, Sir. Thank you. | Click. He sniffs the minyak angin. *"Penilaian Anda hari ini: 1,0"* Stok sabar 12% → 11%. The phone rings. Cut to black. |
 
-## Optional last beat (adds about 6 seconds)
+## Extra ending (included in the video)
 
 Same street, next caller, before the cut to black:
 

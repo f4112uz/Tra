@@ -5,19 +5,21 @@ import json, os, subprocess, wave
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 SR = 44100; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); rng = np.random.default_rng(7)
-def load(f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).astype(float)
+def load(f, k=1): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-af', f'atempo={k}', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).astype(float)
 def bp(x, lo, hi, o=2): return sosfilt(butter(o, [lo, hi], 'band', fs=SR, output='sos'), x)
 def lp(x, f, o=2): return sosfilt(butter(o, f, 'low', fs=SR, output='sos'), x)
 def t_(d): return np.arange(int(d*SR))/SR
 def norm(x, rms): a = x[np.abs(x) > .05*np.abs(x).max()]; return x*(rms/np.sqrt((a**2).mean()))
 def phone(x): return np.tanh(norm(bp(x, 300, 3700), .15)*1.3)/1.12          # caller = telephone band + soft clip
 
+# a touch faster through the setup and the survey speech (pitch is kept); punchlines stay as recorded
+SPEED = {'01': 1.08, '03': 1.06, '05': 1.1, '07': 1.1, '11': 1.08, '23': 1.1}
 # pause before each line, in seconds. The long ones are the comedy.
-GAP = {'01': .9, '02': .35, '03': .45, '04': .3, '05': .45, '06': .35, '07': .5, '08': .85, '09': .5, '10': .35, '11': .6, '12': .6, '13': .7, '14': .4, '15': 3.0, '16': .45,
-       '17': 2.0, '18': .65, '19': .9, '20': .75, '21': .4, '22': .55, '23': .55, '24': .85, '25': .8, '26': .6, '27': 2.0, '28': 6.2, '29': 1.0, '30': .8}
+GAP = {'01': .55, '02': .35, '03': .45, '04': .3, '05': .45, '06': .35, '07': .5, '08': .85, '09': .5, '10': .35, '11': .6, '12': .6, '13': .7, '14': .4, '15': 3.0, '16': .45,
+       '17': 2.0, '18': .65, '19': .9, '20': .75, '21': .4, '22': .55, '23': .55, '24': .85, '25': .8, '26': .6, '27': 2.0, '28': 6.9, '29': 1.0, '30': .8}
 SRC = json.load(open(f'{ROOT}/voice/ep02/lines.json')); t = 0; lines = []; take = {}
 for l in SRC:
-    a, b = l['span']; a = max(0, a-.05); b += .10; x = load(f"{ROOT}/voice/ep02/{l['file']}")[int(a*SR):int(b*SR)]; f = int(.012*SR); x[:f] *= np.linspace(0, 1, f); x[-3*f:] *= np.linspace(1, 0, 3*f)
+    k = SPEED.get(l['id'], 1); a, b = [v/k for v in l['span']]; l['words'] = [(w, p/k, q/k) for w, p, q in l['words']]; a = max(0, a-.05); b += .10; x = load(f"{ROOT}/voice/ep02/{l['file']}", k)[int(a*SR):int(b*SR)]; f = int(.012*SR); x[:f] *= np.linspace(0, 1, f); x[-3*f:] *= np.linspace(1, 0, 3*f)
     t += GAP[l['id']]; take[l['id']] = norm(x, .15) if l['who'] == 'sabar' else phone(x)
     lines.append(dict(id=l['id'], who=l['who'], start=round(t, 3), end=round(t+b-a, 3), words=[dict(t=w, s=round(t+p-a, 3), e=round(t+q-a, 3)) for w, p, q in l['words']])); t += b-a
 S = {l['id']: l['start'] for l in lines}; E = {l['id']: l['end'] for l in lines}

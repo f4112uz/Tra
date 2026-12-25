@@ -26,16 +26,16 @@ const BROW = [[0, 0, 1], [s('09') + 0.2, 0.35, 0.35], [e('09'), 0, 0.5], [s('18'
 const HEAD = [[0, -0.4, 1], [s('02'), 0.2, 0.9], [s('03'), -0.5, 0.8], [s('08') + 0.3, 0.7, 0.8], [s('11'), -0.4, 0.9], [E.bump + 0.25, 0.9, 0.5], [s('13'), -0.2, 0.8], [e('14') + 0.8, 0.9, 0.8], [s('15') - 0.29, 0, 0.01], [s('23') - 0.24, -0.2, 0.01], [s('24') + 0.4, 0.6, 0.7], [E.beep + 0.6, -0.9, 1.1], [s('27'), 0, 0.8], [E.minyak, 0, 0.01], [E.sniff1, 1.3, 0.7], [E.sniff2 + 1.1, 0, 0.9], [E.pickup, -0.3, 0.01], [s('29'), 0.3, 0.8], [e('30') + 0.4, 0.8, 0.8]];
 const NODS = [e('03') - 0.5, s('21') + 0.12, s('23') + 0.2, s('27') + 0.15];       // small service nods
 
-/* captions: whole sentences, at most two short lines, switched on the word itself */
-const WHO = {sabar: 'MAS SABAR', bambang: 'PAK BAMBANG ☎', ibu: 'IBU ☎'};
+/* captions: one sentence at a time, so a punchline never shows before it is said. Very short sentences join up; long ones break at a comma. */
+const WHO = {sabar: 'MAS SABAR', bambang: 'PAK BAMBANG ☎', ibu: 'IBU ☎'}, say = (c) => c.map((w) => w.t).join(' ');
 const SUBS = T.lines.flatMap((l) => {
-  const C = []; for (const w of l.words) { const c = C[C.length - 1], txt = c && c.map((x) => x.t).join(' '); if (!c || (/[.?!…]$/.test(txt) && txt.length + w.t.length > 24) || txt.length + w.t.length > 48) C.push([w]); else c.push(w); }
-  return C.map((c, i) => ({who: l.who, text: c.map((w) => w.t).join(' '), a: i ? c[0].s - 0.04 : l.start - 0.02, b: C[i + 1] ? C[i + 1][0].s - 0.04 : l.end + 0.3}));
-}).map((c, i, A) => ({...c, b: A[i + 1] ? Math.min(c.b, A[i + 1].a) : c.b}));
+  const C = [[]]; l.words.forEach((w, i) => { const c = C[C.length - 1]; c.push(w); const txt = say(c), left = say(l.words.slice(i + 1)), end = /[.?!]$/.test(w.t) && (txt.length >= 12 || /\.\.\.$/.test(w.t)), long = /,$/.test(w.t) && txt.length > 20 && txt.length + left.length > 48 && !/^(Pak|Mas|Bu)[.?!]/.test(left); if (left && (end || long)) C.push([]); });
+  return C.map((c, i) => ({who: l.who, text: say(c), a: i ? c[0].s - 0.04 : l.start - 0.02, b: C[i + 1] ? C[i + 1][0].s - 0.04 : l.end + 0.3}));
+}).map((c, i, A) => ({...c, a: i ? c.a : 0, b: A[i + 1] ? Math.min(c.b, A[i + 1].a) : c.b}));
 const ease = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
 const Text = ({x = 0, y, z = 40, w = 800, f = G.paper, children, ...p}) => <text x={x} y={y} textAnchor="middle" fontFamily="Jakarta" fontWeight={w} fontSize={z} fill={f} {...p}>{children}</text>;
 const star = Array.from({length: 10}, (_, i) => { const r = i % 2 ? 11 : 26, a = i * Math.PI / 5 - Math.PI / 2; return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; }).join(' ');
-const Rating = ({t}) => { const k = ease((t - E.rating) / 0.35); return k <= 0 ? null : (
+const Rating = ({t}) => { const k = ease((t - E.rating) / 0.35) * (1 - ease((t - E.ring + 0.3) / 0.25)); return k <= 0 ? null : (
   <g transform={`translate(540 ${1300 + 18 * (1 - k)})`} opacity={k}><rect x="-300" width="600" height="236" rx="20" fill={grey(24)} opacity="0.95" /><Text y={56} z={30} w={600} f={grey(190)}>Penilaian Anda hari ini</Text><Text y={146} z={84}>1,0</Text>
     {[0, 1, 2, 3, 4].map((i) => <polygon key={i} points={star} transform={`translate(${(i - 2) * 64} 194)`} fill={i ? grey(66) : G.paper} />)}</g>); };
 const Call = ({t}) => { const k = ease((t - E.ring) / 0.2) * (1 - ease((t - E.pickup + 0.05) / 0.15)); return k <= 0 ? null : <g transform={`translate(540 ${1355 + 14 * (1 - k)})`} opacity={k}><rect x="-210" width="420" height="78" rx="16" fill={grey(24)} opacity="0.95" /><Text y={51} z={36}>☎ Panggilan masuk</Text></g>; };

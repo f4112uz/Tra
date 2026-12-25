@@ -2,3 +2,6 @@ node_modules
 .remotion
 out/tmp
 __pycache__
+tools/voice/m
+tools/voice/ep/
+public/audio/ep02.wav
