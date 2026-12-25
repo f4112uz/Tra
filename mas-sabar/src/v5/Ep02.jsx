@@ -11,11 +11,11 @@ const L = Object.fromEntries(T.lines.map((l) => [l.id, l])), E = T.events, s = (
 /* one still camera per beat; `push` = extra zoom gained by the end of the shot */
 const SHOTS = [
   {t: 0, pose: 'type', z: 1.16, fx: 552, fy: 1120}, {t: s('05') - 0.18, pose: 'type', z: 1.42, fx: 552, fy: 1215}, {t: s('09') - 0.2, pose: 'type', z: 1.58, fx: 548, fy: 1235}, {t: s('11') - 0.2, pose: 'type', z: 1.3, fx: 552, fy: 1170},
-  {t: E.bump + 0.12, pose: 'diam', z: 1.42, fx: 556, fy: 1215, push: 0.12}, {t: s('15') - 0.3, pose: 'pasrah', z: 1.5, fx: 548, fy: 1225, push: 0.06}, {t: s('18') - 0.12, pose: 'pasrah', z: 1.16, fx: 552, fy: 1120}, {t: s('19') - 0.3, pose: 'pasrah', z: 1.5, fx: 548, fy: 1225},
+  {t: E.bump + 0.34, pose: 'diam', z: 1.42, fx: 556, fy: 1215, push: 0.12}, {t: s('15') - 0.3, pose: 'pasrah', z: 1.5, fx: 548, fy: 1225, push: 0.06}, {t: s('18') - 0.12, pose: 'pasrah', z: 1.16, fx: 552, fy: 1120}, {t: s('19') - 0.3, pose: 'pasrah', z: 1.5, fx: 548, fy: 1225},
   {t: s('23') - 0.25, pose: 'diam', z: 1.42, fx: 556, fy: 1215, push: 0.08}, {t: E.minyak, pose: 'minyak', z: 1.42, fx: 545, fy: 1225, push: 0.05}, {t: E.pickup, pose: 'type', z: 1.2, fx: 552, fy: 1130, push: 0.05},
 ];
 const MON = -0.32, CAM = 0.36;                                                    // where his eyes rest: his monitor, or us
-const LOOK = [[0, MON, 1], [s('01') + 0.6, -0.1, 0.2], [e('01') + 0.2, MON, 0.2], [s('08') + 0.35, 0.05, 0.2], [s('09') + 0.9, MON, 0.2], [E.bump + 0.3, 0.1, 0.18], [s('13') - 0.1, MON, 0.2],
+const LOOK = [[0, MON, 1], [s('01') + 0.6, -0.1, 0.2], [e('01') + 0.2, MON, 0.2], [s('08') + 0.35, 0.05, 0.2], [s('09') + 0.9, MON, 0.2], [E.bump + 0.12, 0.1, 0.18], [s('13') - 0.1, MON, 0.2],
   [e('14') + 0.75, CAM, 0.24], [s('15') - 0.29, MON, 0.01], [e('16') + 0.6, CAM, 0.24], [s('17') - 0.15, -0.15, 0.22], [s('18') + 1.2, CAM, 0.22], [s('19') - 0.29, -0.2, 0.01], [s('21') + 0.1, MON, 0.2],
   [s('23') - 0.24, -0.1, 0.01], [s('24') + 0.5, 0.05, 0.2], [s('25') - 0.1, -0.25, 0.2], [E.beep + 0.65, CAM, 0.26], [s('27') - 0.15, MON, 0.24], [E.pickup, MON, 0.01], [s('29') - 0.2, -0.12, 0.2], [e('30') + 0.35, CAM, 0.24]];
 /* slow blinks [time, close, hold, open] are the punchlines; the rest are ordinary ones */
@@ -23,7 +23,7 @@ const SLOW = [[e('14') + 1.45, 0.38, 0.22, 0.5], [e('16') + 1.15, 0.3, 0.12, 0.4
 const QUICK = []; for (let t = 1.7, i = 0; t < E.black; i++, t += 2.9 + 1.7 * Math.abs(Math.sin(i * 2.4))) if (!SLOW.some(([a]) => Math.abs(t - a) < 1.5) && !(t > E.minyak - 0.3 && t < E.sniff2 + 1.6)) QUICK.push([t, 0.085, 0.03, 0.17]);
 const SNIFF = [[0, 0, 1], [E.minyak + 0.2, 1, 0.42], [E.sniff2 + 1.0, 0.12, 0.6], [E.pickup, 0, 0.01]];
 const BROW = [[0, 0, 1], [s('09') + 0.2, 0.35, 0.35], [e('09'), 0, 0.5], [s('18') + 1.4, 0.5, 0.3], [s('19') + 0.6, 0, 0.6], [s('23') + 1.3, 1.1, 0.6], [E.beep + 0.3, 0, 0.9], [E.sniff1, 0.8, 0.5], [E.sniff2 + 1.0, 0, 0.6], [s('30') + 0.2, 0.4, 0.3], [e('30') + 1.0, 0, 0.6]];
-const HEAD = [[0, -0.4, 1], [s('02'), 0.2, 0.9], [s('03'), -0.5, 0.8], [s('08') + 0.3, 0.7, 0.8], [s('11'), -0.4, 0.9], [E.bump + 0.25, 0.9, 0.5], [s('13'), -0.2, 0.8], [e('14') + 0.8, 0.9, 0.8], [s('15') - 0.29, 0, 0.01], [s('23') - 0.24, -0.2, 0.01], [s('24') + 0.4, 0.6, 0.7], [E.beep + 0.6, -0.9, 1.1], [s('27'), 0, 0.8], [E.minyak, 0, 0.01], [E.sniff1, 1.3, 0.7], [E.sniff2 + 1.1, 0, 0.9], [E.pickup, -0.3, 0.01], [s('29'), 0.3, 0.8], [e('30') + 0.4, 0.8, 0.8]];
+const HEAD = [[0, -0.4, 1], [s('02'), 0.2, 0.9], [s('03'), -0.5, 0.8], [s('08') + 0.3, 0.7, 0.8], [s('11'), -0.4, 0.9], [E.bump + 0.12, 0.9, 0.5], [s('13'), -0.2, 0.8], [e('14') + 0.8, 0.9, 0.8], [s('15') - 0.29, 0, 0.01], [s('23') - 0.24, -0.2, 0.01], [s('24') + 0.4, 0.6, 0.7], [E.beep + 0.6, -0.9, 1.1], [s('27'), 0, 0.8], [E.minyak, 0, 0.01], [E.sniff1, 1.3, 0.7], [E.sniff2 + 1.1, 0, 0.9], [E.pickup, -0.3, 0.01], [s('29'), 0.3, 0.8], [e('30') + 0.4, 0.8, 0.8]];
 const NODS = [e('03') - 0.5, s('21') + 0.12, s('23') + 0.2, s('27') + 0.15];       // small service nods
 
 /* captions: one sentence at a time, so a punchline never shows before it is said. Very short sentences join up; long ones break at a comma. */
@@ -36,9 +36,9 @@ const ease = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 -
 const Text = ({x = 0, y, z = 40, w = 800, f = G.paper, children, ...p}) => <text x={x} y={y} textAnchor="middle" fontFamily="Jakarta" fontWeight={w} fontSize={z} fill={f} {...p}>{children}</text>;
 const star = Array.from({length: 10}, (_, i) => { const r = i % 2 ? 11 : 26, a = i * Math.PI / 5 - Math.PI / 2; return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; }).join(' ');
 const Rating = ({t}) => { const k = ease((t - E.rating) / 0.35) * (1 - ease((t - E.ring + 0.3) / 0.25)); return k <= 0 ? null : (
-  <g transform={`translate(540 ${1300 + 18 * (1 - k)})`} opacity={k}><rect x="-300" width="600" height="236" rx="20" fill={grey(24)} opacity="0.95" /><Text y={56} z={30} w={600} f={grey(190)}>Penilaian Anda hari ini</Text><Text y={146} z={84}>1,0</Text>
+  <g transform={`translate(540 ${1300 + 18 * (1 - k)})`} opacity={k}><rect x="-300" width="600" height="236" rx="20" fill={grey(24)} /><Text y={56} z={30} w={600} f={grey(190)}>Penilaian Anda hari ini</Text><Text y={146} z={84}>1,0</Text>
     {[0, 1, 2, 3, 4].map((i) => <polygon key={i} points={star} transform={`translate(${(i - 2) * 64} 194)`} fill={i ? grey(66) : G.paper} />)}</g>); };
-const Call = ({t}) => { const k = ease((t - E.ring) / 0.2) * (1 - ease((t - E.pickup + 0.05) / 0.15)); return k <= 0 ? null : <g transform={`translate(540 ${1355 + 14 * (1 - k)})`} opacity={k}><rect x="-210" width="420" height="78" rx="16" fill={grey(24)} opacity="0.95" /><Text y={51} z={36}>☎ Panggilan masuk</Text></g>; };
+const Call = ({t}) => { const k = ease((t - E.ring) / 0.2) * (1 - ease((t - E.pickup + 0.05) / 0.15)); return k <= 0 ? null : <g transform={`translate(540 ${1355 + 14 * (1 - k)})`} opacity={k}><rect x="-210" width="420" height="78" rx="16" fill={grey(24)} /><Text y={51} z={36}>☎ Panggilan masuk</Text></g>; };
 
 export const Ep02 = () => {
   const {fps} = useVideoConfig(), t = useCurrentFrame() / fps;

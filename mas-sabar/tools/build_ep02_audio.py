@@ -10,16 +10,22 @@ def bp(x, lo, hi, o=2): return sosfilt(butter(o, [lo, hi], 'band', fs=SR, output
 def lp(x, f, o=2): return sosfilt(butter(o, f, 'low', fs=SR, output='sos'), x)
 def t_(d): return np.arange(int(d*SR))/SR
 def norm(x, rms): a = x[np.abs(x) > .05*np.abs(x).max()]; return x*(rms/np.sqrt((a**2).mean()))
-def phone(x): return np.tanh(norm(bp(x, 300, 3700), .15)*1.3)/1.12          # caller = telephone band + soft clip
+def loud(x):                                                                    # EBU-style: 0.4 s blocks, blocks more than 10 dB under the average are ignored
+    h = int(.4*SR); x = np.pad(x, (0, max(0, h-len(x)+1))); r = np.array([(x[i:i+h]**2).mean() for i in range(0, len(x)-h+1, h//4)]); r = r[r > r.mean()*.1]; return np.sqrt(r.mean())
+def phone(x):                                                                   # caller = telephone band, evened out like a phone line does, soft clip, same loudness in every line
+    x = norm(bp(x, 300, 3700), .15); e = np.sqrt(np.maximum(lp(x**2, 9, 1), 1e-9)); x = x*np.minimum(1.6, (np.maximum(e, .04)/.15)**-.45); x = np.tanh(x*1.4); return x*(.125/loud(x))
 
 # a touch faster through the setup and the survey speech (pitch is kept); punchlines stay as recorded
 SPEED = {'01': 1.08, '03': 1.06, '05': 1.1, '07': 1.1, '11': 1.08, '23': 1.1}
+HOLD = {'12': (1.40, .72)}   # extra silence inside a line (cut point in the recording, seconds): room for the thump before "Aduh"
 # pause before each line, in seconds. The long ones are the comedy.
 GAP = {'01': .55, '02': .35, '03': .45, '04': .3, '05': .45, '06': .35, '07': .5, '08': .85, '09': .5, '10': .35, '11': .6, '12': .6, '13': .7, '14': .4, '15': 3.0, '16': .45,
        '17': 2.0, '18': .65, '19': .9, '20': .75, '21': .4, '22': .55, '23': .55, '24': .85, '25': .8, '26': .6, '27': 2.0, '28': 6.9, '29': 1.0, '30': .8}
 SRC = json.load(open(f'{ROOT}/voice/ep02/lines.json')); t = 0; lines = []; take = {}
 for l in SRC:
     k = SPEED.get(l['id'], 1); a, b = [v/k for v in l['span']]; l['words'] = [(w, p/k, q/k) for w, p, q in l['words']]; a = max(0, a-.05); b += .10; x = load(f"{ROOT}/voice/ep02/{l['file']}", k)[int(a*SR):int(b*SR)]; f = int(.012*SR); x[:f] *= np.linspace(0, 1, f); x[-3*f:] *= np.linspace(1, 0, 3*f)
+    if l['id'] in HOLD:
+        c, d = HOLD[l['id']]; i = int((c-a)*SR); x = np.concatenate([x[:i], np.zeros(int(d*SR)), x[i:]]); l['words'] = [(w, p+d*(p > c), q+d*(p > c)) for w, p, q in l['words']]; b += d
     t += GAP[l['id']]; take[l['id']] = norm(x, .15) if l['who'] == 'sabar' else phone(x)
     lines.append(dict(id=l['id'], who=l['who'], start=round(t, 3), end=round(t+b-a, 3), words=[dict(t=w, s=round(t+p-a, 3), e=round(t+q-a, 3)) for w, p, q in l['words']])); t += b-a
 S = {l['id']: l['start'] for l in lines}; E = {l['id']: l['end'] for l in lines}
@@ -33,8 +39,8 @@ def key(): d = .034; return (bp(rng.normal(size=int(d*SR)), 1300, 6000)*np.exp(-
 def tone(fs, d): x = t_(d); return sum(np.sin(2*np.pi*f*x) for f in fs)/len(fs)*np.minimum(1, np.minimum(x, d-x)/.008)
 def ring(): x = t_(.42); r = (np.sin(2*np.pi*950*x)+np.sin(2*np.pi*1180*x))*(.5+.5*np.tanh(6*np.sin(2*np.pi*22*x)))*np.minimum(1, np.minimum(x, .42-x)*60); return np.concatenate([r, np.zeros(int(.16*SR)), r])*.2
 # typing: the same 0.17 s steps the hand uses in the picture, so every click lands on a key press
-bump = word('12', 'aduh')['s']
-KEYS = [(E['03']-.4, E['04']+.1), (S['06']+.1, E['06']+.1), (S['10']+.1, S['11']+.3), (E['11']+.05, bump-.12)]; KEYS = [(round(a, 3), round(b, 3)) for a, b in KEYS if b-a > .5]
+bump = word('12', 'aduh')['s']-.42
+KEYS = [(E['03']-.4, E['04']+.1), (S['06']+.1, E['06']+.1), (S['10']+.1, S['11']+.3), (E['11']+.05, bump+.2)]; KEYS = [(round(a, 3), round(b, 3)) for a, b in KEYS if b-a > .5]
 for a, b in KEYS:
     j = 0
     while a+j*.17+.29 < b: put(fx, key(), a+j*.17+.12, .20); j += 1
@@ -42,7 +48,7 @@ put(fx, click(1800, .03), .35, .5); put(fx, click(2600), .42, .3)               
 th = np.sin(2*np.pi*np.cumsum(np.linspace(150, 70, int(.16*SR)))/SR)*np.exp(-t_(.16)*22)[:int(.16*SR)]     # he walks into something
 cl = np.zeros(int(.5*SR))
 for at, g in ((0, 1), (.09, .6), (.15, .8), (.27, .4)): q = click(1500, .05); cl[int(at*SR):int(at*SR)+len(q)] += q*g
-put(caller, np.tanh(bp(np.concatenate([th*1.1, np.zeros(int(.34*SR))])+np.pad(cl, (0, max(0, int(.16*SR)+int(.34*SR)-len(cl))))[:int(.16*SR)+int(.34*SR)]*.9, 250, 3700)*2), bump-.22, .30)
+put(caller, np.tanh(bp(np.concatenate([th*1.1, np.zeros(int(.34*SR))])+np.pad(cl, (0, max(0, int(.16*SR)+int(.34*SR)-len(cl))))[:int(.16*SR)+int(.34*SR)]*.9, 250, 3700)*2), bump, .34)
 ev['bump'] = bump
 ev['beep'] = E['26']+.45; put(caller, tone([697, 1209], .17), ev['beep'], .16)
 ev['hangup'] = E['27']+.55; put(fx, click(1500, .04), ev['hangup'], .6); put(fx, click(2400), ev['hangup']+.07, .35)
@@ -56,8 +62,9 @@ x = t_(N/SR+.01)[:N]; amb = lp(rng.normal(size=N), 240)*.045 + .0045*np.sin(2*np
 ir = rng.normal(size=int(.22*SR))*np.exp(-t_(.22)*26); ir = lp(ir, 3800); ir /= np.sqrt((ir**2).sum())
 mix = dry + .07*fftconvolve(dry, ir)[:N] + caller + fx + amb; mix = np.tanh(mix*1.1)/1.1; f = int(.2*SR); mix[-f:] *= np.linspace(1, 0, f); os.makedirs(f'{ROOT}/out/tmp', exist_ok=True); tmp = f'{ROOT}/out/tmp/ep02-mix.wav'
 with wave.open(tmp, 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1)*32767).astype(np.int16).tobytes())
-F = 'loudnorm=I=-15:TP=-1.5:LRA=14'; m = subprocess.run(['ffmpeg', '-hide_banner', '-i', tmp, '-af', F+':print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr; m = json.loads(m[m.rindex('{'):])
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-af', F+f":measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true", '-ar', '48000', '-ac', '2', f'{ROOT}/public/audio/ep02.wav'], check=True)
+m = subprocess.run(['ffmpeg', '-hide_banner', '-i', tmp, '-af', 'loudnorm=print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr; gain = -15-float(json.loads(m[m.rindex('{'):])['input_i'])
+# one fixed gain for the whole episode (automatic levelling would lift the silences), then catch the peaks
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-af', f'volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.82:attack=3:release=60:level=disabled,aresample=48000', '-ar', '48000', '-ac', '2', f'{ROOT}/public/audio/ep02.wav'], check=True)
 FPS = 30; nf = int(np.ceil(total*FPS)); hop = SR//FPS
 def envl(b): e = np.array([np.sqrt((b[i*hop:(i+1)*hop]**2).mean()) if (i+1)*hop <= N else 0 for i in range(nf)]); return [round(float(v), 2) for v in np.clip(e/.24, 0, 1)]
 json.dump(dict(fps=FPS, duration=round(total, 3), lines=lines, keys=KEYS, events={k: round(v, 3) for k, v in ev.items()}, envSabar=envl(dry)), open(f'{ROOT}/src/ep02/timeline.json', 'w'), ensure_ascii=False)
