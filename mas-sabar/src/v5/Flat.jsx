@@ -16,15 +16,16 @@ const useAllLoaded = () => {
   return React.useCallback(() => { n.current += 1; if (n.current === COUNT) requestAnimationFrame(() => continueRender(h)); }, [h]);
 };
 const C = {lid: '#9E9E9E', ink: '#2C2C2C', white: '#E4E4E4', dim: '#BDBDBD', line: '#6A6A6A', lip: '#9E9E9E'};
-/* twitch 0-1: the lower lid jumps up, the upper lid dips and a crease shows at the outer corner. Only ever on one eye.
+/* awake 0-1: both upper lids go up a little. He is almost never awake.
+   twitch 0-1: the lower lid jumps up, the upper lid dips and a crease shows at the outer corner. Only ever on one eye.
    y = lid line; rx, ry = lower half of the eyeball. The upper lid comes down and the lower lid comes up, meeting in the middle. */
-const Eye = ({id, x, y, rx, ry, a = 0, r, look, lookY, close, twitch = 0}) => {
-  const q = twitch * (1 - close), end = 8 * close, up = -3 * (1 - close) + 16.5 * close + 5 * q, low = ry * (1 - close) + 16.5 * close - (ry - 12.5) * q, k = (m) => (m - 0.25 * end) / 0.75;
+const Eye = ({id, x, y, rx, ry, a = 0, r, look, lookY, close, twitch = 0, awake = 0}) => {
+  const q = twitch * (1 - close), end = 8 * close, lift = 7 * awake * (1 - close), up = -3 * (1 - close) + 16.5 * close + 5 * q - lift, low = ry * (1 - close) + 16.5 * close - (ry - 12.5) * q, k = (m) => (m - 0.25 * end) / 0.75;
   const arc = `M ${-rx} 0 A ${rx} ${ry} 0 0 0 ${rx} 0`, curve = (m) => `C ${rx * 0.8} ${k(m)} ${-rx * 0.8} ${k(m)} ${-rx - 1} ${end}`, edge = `M ${rx + 1} ${end} ${curve(up)}`;
   return (
-    <g transform={`translate(${x} ${y}) rotate(${a})`}><clipPath id={id}><path d={arc + ' Z'} /></clipPath>
-      {close < 0.97 ? <g clipPath={`url(#${id})`}><rect x={-rx} y="0" width={rx * 2} height={ry + 1} fill={C.white} /><rect x={-rx} y={up} width={rx * 2} height="7.5" fill={C.dim} /><circle cx={look * (rx - r - 5)} cy={1 + lookY * 4} r={r} fill={C.ink} />
-        {close > 0.01 || q > 0.01 ? <g fill={C.lid}><path d={`M ${-rx - 1} ${end} V ${ry + 3} H ${rx + 1} V ${end} ${curve(low)} Z`} /><path d={`${edge} V -9 H ${rx + 1} Z`} /></g> : null}</g> : null}
+    <g transform={`translate(${x} ${y}) rotate(${a})`}><clipPath id={id}><path d={`${arc} C ${rx * 0.8} ${-lift * 1.33} ${-rx * 0.8} ${-lift * 1.33} ${-rx} 0 Z`} /></clipPath>
+      {close < 0.97 ? <g clipPath={`url(#${id})`}><rect x={-rx} y={-lift} width={rx * 2} height={ry + 1 + lift} fill={C.white} /><rect x={-rx} y={up} width={rx * 2} height="7.5" fill={C.dim} /><circle cx={look * (rx - r - 5)} cy={1 + lookY * 4} r={r} fill={C.ink} />
+        {close > 0.01 || q > 0.01 ? <g fill={C.lid}><path d={`M ${-rx - 1} ${end} V ${ry + 3} H ${rx + 1} V ${end} ${curve(low)} Z`} /><path d={`${edge} V ${-9 - lift} H ${rx + 1} Z`} /></g> : null}</g> : null}
       {q > 0.01 ? <path d={arc} transform="translate(0 -0.6)" fill="none" stroke={C.lid} strokeWidth="3" opacity={Math.min(1, q * 5)} /> : null}
       {q > 0.01 ? <g fill="none" strokeLinecap="round" opacity={Math.min(1, q * 1.3)}><path d={`M ${rx - 3} ${end + 1} ${curve(low).replace(/[^ ]+ [^ ]+$/, `${-rx + 3} ${end + 1}`)}`} stroke={C.line} strokeWidth="3" /><path d={`M ${rx + 5} 5 l 9 4 M ${rx + 3} 12 l 8 7`} stroke={C.line} strokeWidth="2.6" /></g> : null}
       <path d={edge} fill="none" stroke={C.ink} strokeWidth="4.2" strokeLinecap="round" />
@@ -63,13 +64,13 @@ const Desk5 = () => (
     {KEYS.map((k, i) => <path key={i} d={key(...k, 1)} fill={g(18)} />)}{KEYS.map((k, i) => <path key={i} d={key(...k, -2)} fill={g(70)} />)}
   </g>
 );
-export const Scene5 = ({zoom = 1, fx = 540, fy = 960, breath = 0, look = -0.25, lookY = 0, close = 0, open = 0, wide = 1, tilt = 0, nod = 0, tap = [0, 0, 0, 0], arm = 0, brow = 0, arch = 0, smile = 0, twitch = 0, pose = 'type', children}) => {
+export const Scene5 = ({zoom = 1, fx = 540, fy = 960, breath = 0, look = -0.25, lookY = 0, close = 0, open = 0, wide = 1, tilt = 0, nod = 0, tap = [0, 0, 0, 0], arm = 0, brow = 0, arch = 0, smile = 0, twitch = 0, awake = 0, pose = 'type', children}) => {
   const loaded = useAllLoaded(), calm = pose === 'pasrah' ? 0.3 : pose === 'minyak' ? 0.45 : 1, place = 'translate(158.3 800) scale(0.9656)', k = tap.indexOf(Math.max(...tap)), lv = Math.round(Math.max(...tap) * 7), rise = `translate(0 853) scale(1 ${1 + breath * 0.0022}) translate(0 -853)`;
   return (
     <Loaded.Provider value={loaded}><g><Defs3 /><g transform={`translate(540 960) scale(${zoom}) translate(${-fx} ${-fy})`}><OfficeV2 /><CubicleBack />
       <g transform={`${place} ${rise}`}>{POSES.map((q) => <Img key={q} n={`${q}_body`} show={q === pose} />)}<g transform={`translate(0 ${nod * 1.33 * calm}) rotate(${tilt * calm} 535 440)`}><Img n="type_head" /><clipPath id="b5l"><rect x="290" y="200" width="108" height="120" /></clipPath><clipPath id="b5r"><rect x="398" y="200" width="130" height="120" /></clipPath>
         <g clipPath="url(#b5l)"><Img n="type_brow" x={290} y={230 - brow * 5} w={230} h={70} /></g><g clipPath="url(#b5r)"><Img n="type_brow" x={290} y={230 - brow * 5 - arch * 8 + twitch * 4} w={230} h={70} /></g>
-        <Eye id="e5a" x={344} y={308.4} a={-1.5} rx={27.6} ry={24} r={10.3} look={look} lookY={lookY} close={close} /><Eye id="e5b" x={456} y={308.6} a={1.2} rx={35.2} ry={26} r={11} look={look} lookY={lookY} close={close} twitch={twitch} />
+        <Eye id="e5a" x={344} y={308.4} a={-1.5} rx={27.6} ry={24} r={10.3} look={look} lookY={lookY} close={close} awake={awake} /><Eye id="e5b" x={456} y={308.6} a={1.2} rx={35.2} ry={26} r={11} look={look} lookY={lookY} close={close} twitch={twitch} awake={awake} />
         <Mouth x={390.5} y={425} open={open} wide={wide} smile={smile} /></g></g>
       <Desk5 /><g transform={place}>{POSES.slice(1).map((q) => <Img key={q} n={`${q}_shadow`} show={q === pose} />)}</g><g transform={`${place} ${rise}`}>{POSES.slice(1).map((q) => <Img key={q} n={`${q}_front`} show={q === pose} />)}</g>
       <g transform={place}><Img n="type_shadow" x={290} y={770} w={570} h={254} /></g>

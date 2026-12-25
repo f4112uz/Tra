@@ -10,8 +10,10 @@ import {Look5, Diam5, Pasrah5, Minyak5, Probe5} from './v5/Flat';
 import {Look4, Chin4, Minyak4, Probe4} from './v4/Cartoon';
 import {Motion4} from './v4/Motion';
 import {Ep02} from './v5/Ep02';
+import {Ep03} from './v5/Ep03';
 import T from './ep01/timeline.json';
 import T2 from './ep02/timeline.json';
+import T3 from './ep03/timeline.json';
 
 const h = delayRender('fonts');
 Promise.all([['Jakarta', 'PlusJakartaSans-800.ttf', '800'], ['Jakarta', 'PlusJakartaSans-600.ttf', '600'], ['Lilita', 'LilitaOne.ttf', '400'], ['VT', 'VT323.ttf', '400']]
@@ -42,6 +44,7 @@ const Root = () => (<>
   <Still id="V3-Type" component={Type3} width={1080} height={1920} />
   <Still id="V3-Chin" component={Chin3} width={1080} height={1920} />
   <Still id="V3-Minyak" component={Minyak3} width={1080} height={1920} />
+  <Composition id="Ep03-KodeRahasia" component={Ep03} width={1080} height={1920} fps={60} durationInFrames={Math.ceil(T3.duration * 60)} />
   <Composition id="Ep02-WiFiMati" component={Ep02} width={1080} height={1920} fps={60} durationInFrames={Math.ceil(T2.duration * 60)} />
   <Composition id="V5-Motion" component={Motion5} width={1080} height={1920} fps={60} durationInFrames={960} />
   <Composition id="V4-Motion" component={Motion4} width={1080} height={1920} fps={60} durationInFrames={960} />
