@@ -39,7 +39,7 @@ Length: about 1 min 47 s with the extra ending and end card. Voices: VoxCPM2 (fr
 | 26 | Pak Bambang | Waduh. Sudah saya pencet. | Oh no. I already pressed it. | Beep. His monitor light changes. The eyelid twitches three times. **2 s.** |
 | 27 | Sabar | Terima kasih, Pak. Sangat membantu. | Thank you, Sir. Very helpful. | One dead service smile, gone the moment he hangs up. Click. He sniffs the minyak angin. *"Penilaian Anda hari ini: 1,0"* Stok sabar 12% → 11%. The phone rings. Cut to black. |
 
-## Extra ending (included in the video)
+## Extra ending (approved, stays in)
 
 Same street, next caller, before the cut to black:
 
