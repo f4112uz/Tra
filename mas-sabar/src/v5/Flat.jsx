@@ -38,20 +38,24 @@ const Mouth = ({x, y, open, wide}) => {
     </g>
   );
 };
-/* Desk with the keyboard right under his hands: every fingertip lands on a key, the palm rests over the back rows. */
-const g = (v) => `rgb(${v},${v},${v - 2})`, KB = [[298, 1702], [690, 1662], [752, 1760], [360, 1806]];
-const at = (u, v) => [0, 1].map((i) => ((KB[0][i] * (1 - u) + KB[1][i] * u) * (1 - v) + (KB[3][i] * (1 - u) + KB[2][i] * u) * v).toFixed(1)).join(' ');
-const key = (u0, v0, u1, v1) => `M ${at(u0, v0)} L ${at(u1, v0)} L ${at(u1, v1)} L ${at(u0, v1)} Z`;
-const ROWS = [[14, 0], [14, 0.2], [13, 0.35], [12, 0.6]];
+/* The keyboard is square to HIS body, not to the camera: he faces down-left, so the board runs from under the monitor down to the right,
+   the space bar is on his side (up the screen) and the number row is on ours. Corners: his top-left, top-right, bottom-right, bottom-left. */
+const g = (v) => `rgb(${v},${v},${v - 2})`, KB = [[596, 1816], [178, 1736], [272, 1667], [698, 1743]];
+const xy = (u, v) => [0, 1].map((i) => (KB[0][i] * (1 - u) + KB[1][i] * u) * (1 - v) + (KB[3][i] * (1 - u) + KB[2][i] * u) * v);
+const at = (u, v, d = 0) => { const [x, y] = xy(u, v); return `${x.toFixed(1)} ${(y + d).toFixed(1)}`; };
+const key = (u0, v0, u1, v1, d = 0) => `M ${at(u0, v0, d)} L ${at(u1, v0, d)} L ${at(u1, v1, d)} L ${at(u0, v1, d)} Z`;
+/* widths of the keys in each row, from his left to his right; every row adds up to 15 */
+const ROWS = [[...Array(13).fill(1), 2], [1.5, ...Array(12).fill(1), 1.5], [1.75, ...Array(11).fill(1), 2.25], [2.25, ...Array(10).fill(1), 2.75], [1.25, 1.25, 1.25, 6.25, 1.25, 1.25, 1.25, 1.25]];
+const KEYS = ROWS.flatMap((row, r) => { let x = 0; return row.map((w) => { const a = x; x += w; return [0.02 + a * 0.064 + 0.004, 0.05 + r * 0.182 + 0.012, 0.02 + x * 0.064 - 0.004, 0.05 + (r + 1) * 0.182 - 0.022]; }); });
 const Desk5 = () => (
   <g><path d="M -20 1604 L 1100 1566 V 1856 H -20 Z" fill={g(108)} /><path d="M 440 1586 L 1100 1566 V 1856 H 620 Z" fill={g(122)} opacity="0.7" /><path d="M -20 1604 L 1100 1566 V 1571 L -20 1609 Z" fill={g(160)} opacity="0.7" />
     <path d="M 340 1600 L 930 1572 Q 960 1640 700 1668 Q 420 1690 340 1600 Z" fill="#000" opacity="0.28" filter="url(#s8)" />
     <rect x="-20" y="1852" width="1120" height="90" fill={g(34)} /><rect x="-20" y="1848" width="1120" height="9" fill={g(150)} />
     <path d="M 0 1716 C 60 1690 300 1688 420 1702 L 440 1740 L 0 1760 Z" fill="#000" opacity="0.18" />
-    <path d="M 292 1716 L 352 1828 L 770 1778 L 752 1752 Z" fill="#000" opacity="0.38" filter="url(#s4)" />
-    <path d={`M ${KB[0]} L ${KB[1]} L ${KB[2]} v 12 L ${KB[3][0]} ${KB[3][1] + 12} L ${KB[0][0]} ${KB[0][1] + 12} Z`} fill={g(13)} strokeLinejoin="round" stroke={g(13)} strokeWidth="4" /><path d={key(0, 0, 1, 1)} fill={g(31)} stroke={g(31)} strokeWidth="3" strokeLinejoin="round" /><path d={`M ${at(0, 1)} L ${at(1, 1)}`} stroke={g(58)} strokeWidth="2" />
-    {ROWS.map(([n, off], r) => { const w = 0.95 / (n + off), v = 0.07 + r * 0.178; return Array.from({length: n}, (_, c) => <path key={r + '-' + c} d={key(0.025 + (c + (c ? off : 0)) * w, v, 0.025 + (c + 1 + off) * w - 0.0125, v + 0.14)} fill={g(66)} />); })}
-    {[[0, 0.09], [0.1, 0.19], [0.2, 0.29], [0.3, 0.66], [0.67, 0.76], [0.77, 0.86], [0.87, 0.95]].map(([a, b]) => <path key={a} d={key(0.025 + a, 0.785, 0.025 + b, 0.925)} fill={g(66)} />)}
+    <path d="M 176 1750 L 598 1842 L 716 1758 L 690 1742 L 272 1668 Z" fill="#000" opacity="0.4" filter="url(#s4)" />
+    <path d={`M ${at(1, 0)} L ${at(0, 0)} L ${at(0, 1)} L ${at(0, 1, 9)} L ${at(0, 0, 16)} L ${at(1, 0, 14)} Z`} fill={g(13)} stroke={g(13)} strokeWidth="4" strokeLinejoin="round" /><path d={`M ${at(0, 0, 2)} L ${at(0, 1, 2)} L ${at(0, 1, 9)} L ${at(0, 0, 16)} Z`} fill={g(22)} />
+    <path d={key(0, 0, 1, 1)} fill={g(32)} stroke={g(32)} strokeWidth="4" strokeLinejoin="round" /><path d={`M ${at(1, 0)} L ${at(0, 0)} L ${at(0, 1)}`} fill="none" stroke={g(62)} strokeWidth="2" strokeLinejoin="round" />
+    {KEYS.map((k, i) => <path key={i} d={key(...k, 1)} fill={g(18)} />)}{KEYS.map((k, i) => <path key={i} d={key(...k, -2)} fill={g(70)} />)}
   </g>
 );
 export const Scene5 = ({zoom = 1, fx = 540, fy = 960, breath = 0, look = -0.25, lookY = 0, close = 0, open = 0, wide = 1, tilt = 0, nod = 0, tap = [0, 0, 0, 0], arm = 0, brow = 0, pose = 'type', children}) => {
@@ -64,7 +68,7 @@ export const Scene5 = ({zoom = 1, fx = 540, fy = 960, breath = 0, look = -0.25, 
       <Desk5 /><g transform={place}>{POSES.slice(1).map((q) => <Img key={q} n={`${q}_shadow`} show={q === pose} />)}</g><g transform={`${place} ${rise}`}>{POSES.slice(1).map((q) => <Img key={q} n={`${q}_front`} show={q === pose} />)}</g>
       <g transform={place}><Img n="type_shadow" x={290} y={770} w={570} h={254} /></g>
       <g transform={`${place} rotate(${arm} 787 853)`}>{TAPS.map((q) => <Img key={q} n={q} x={320} y={770} w={540} h={254} show={q === (lv ? `arm_${k}_${lv}` : 'arm_0_0')} />)}</g>
-      <DeskFrontV2 shade={false} bottle={pose !== 'minyak'} papers={[884, 1700]} kopi={[822, 1803]} oil={[282, 1842]} /></g>{children}<Finish /></g></Loaded.Provider>
+      <DeskFrontV2 shade={false} bottle={pose !== 'minyak'} papers={[884, 1700]} kopi={[822, 1803]} oil={[300, 1843]} /></g>{children}<Finish /></g></Loaded.Provider>
   );
 };
 const Page = ({children, ...s}) => <AbsoluteFill><svg width="1080" height="1920" viewBox="0 0 1080 1920"><Scene5 {...s}>{children}</Scene5></svg></AbsoluteFill>;
