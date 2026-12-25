@@ -1,6 +1,6 @@
 # Episode 3 script draft: "Kode Rahasia"
 
-Status: DRAFT, waiting for approval. No voices or video made yet.
+Status: APPROVED. Next: voice samples for Bu Endang and Rizky, then the video.
 Cast: Mas Sabar, Bu Endang (50s, cheerful, proud of how careful she is), Rizky (a scammer, the friendliest voice in the whole series).
 Length: about 54 s (15 lines, 87 words). Hard limit 60 s. Two new voices needed: Bu Endang and Rizky. No new drawings needed.
 
